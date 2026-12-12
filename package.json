@@ -1,0 +1,13 @@
+{
+  "name": "mill-creek-outfitters",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --test",
+    "dev": "npx vercel dev"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
