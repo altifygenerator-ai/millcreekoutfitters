@@ -1,3 +1,4 @@
+import { schedule } from '../lib/schedule.js';
 import { config, staffIdentity, countRows, respond } from '../lib/supabase.js';
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -26,7 +27,11 @@ export default async function handler(req, res) {
     const entries = await Promise.all(
       Object.entries(tables).map(async ([name, table]) => [name, await countRows(cfg, ...table)]),
     );
-    return respond(res, 200, { role: staff.role, counts: Object.fromEntries(entries) });
+    return respond(res, 200, {
+      role: staff.role,
+      schedule: await schedule(cfg).catch(() => null),
+      counts: Object.fromEntries(entries),
+    });
   } catch {
     return respond(res, 503, { error: 'Overview unavailable' });
   }

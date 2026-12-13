@@ -86,18 +86,63 @@ for (let n = 11; n >= 1; n--)
     bottom,
     units.find((u) => u.key === 'rv-' + n),
   );
-for (const tour of tours) {
-  const article = document.createElement('article');
-  const h = document.createElement('h3'),
-    p = document.createElement('p'),
-    d = document.createElement('span');
-  h.textContent = tour.name;
-  p.textContent = tour.summary;
-  d.className = 'eyebrow';
-  d.textContent = tour.duration;
-  article.append(d, h, p);
-  document.querySelector('#tour-list').append(article);
+const menu = document.querySelector('#menu'),
+  nav = document.querySelector('#nav');
+function toggle(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  nav.classList.toggle('open', open);
 }
+menu.onclick = () => toggle(!nav.classList.contains('open'));
+nav.onclick = () => toggle(false);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
+    toggle(false);
+    menu.focus();
+  }
+});
+const routes = [
+  [
+    'creek',
+    'activity/blue-loop-scenic-tour',
+    'Take a shorter loop past waterfalls and overlooks. A good first ride for families.',
+  ],
+  ['frog', 'activity/frog-bayou-falls-tour', 'Follow the forest trails to Frog Bayou Falls.'],
+  [
+    'mountain',
+    'activity/60-foot-mountain-fork-creek-falls-tour',
+    'Allow five hours for both 60 Foot Falls and Mountain Fork Creek Falls.',
+  ],
+  [
+    'oark',
+    'activity/oark-loop-full-day-tour',
+    'Take the backroads to the historic Oark General Store for a lunch stop.',
+  ],
+  [
+    'overlook',
+    'bigfoot-tracks-and-ozark-heritage-tour',
+    'Set aside a full day for the long route through the Ozarks and its historic stops.',
+  ],
+];
+const list = document.querySelector('#tour-list');
+tours.forEach((tour, i) => {
+  const b = document.createElement('button'),
+    duration = document.createElement('span');
+  b.textContent = tour.name;
+  duration.textContent = tour.duration;
+  b.append(duration);
+  b.onclick = () => {
+    for (const item of list.children) item.setAttribute('aria-pressed', String(item === b));
+    const [photo, path, summary] = routes[i];
+    document.querySelector('#ride-photo').src = '/media/' + photo + '.webp';
+    document.querySelector('#description').textContent = summary;
+    const link = document.querySelector('#route');
+    link.href = 'https://www.millcreekoutfitters.com/' + path;
+    link.textContent = tour.name + ' details ↗';
+  };
+  list.append(b);
+});
+document.querySelector('figcaption').setAttribute('aria-live', 'polite');
+list.firstChild.click();
 form.addEventListener('input', () => {
   revision++;
   availability = null;
@@ -142,7 +187,7 @@ form.addEventListener('submit', async (event) => {
     availability = null;
     render();
     status.textContent =
-      'We couldn’t check these dates. Please try again or use the current official website below.';
+      'We couldn’t check these dates. Use the Peek link above for current availability.';
   }
 });
 choose(new URLSearchParams(location.search).get('unit'), false);

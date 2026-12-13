@@ -1,6 +1,6 @@
 # Mill Creek Outfitters — design and development standards
 
-Status: standing quality requirements; visual art direction **not yet approved**. The current R0.2 interface is a functional development scaffold, not a design reference or finished site. Do not commit to a permanent visual identity before agreeing on the project direction. Apply these standards to all future public and operational UI work, including incremental changes. The full owner-supplied Hometown Web Services master design directive is retained in the project conversation and remains authoritative; this project-specific summary does not replace it.
+Status: standing quality requirements; visual art direction **not yet approved**. The current interface is a reversible design preview for review. Do not commit to a permanent visual identity before agreeing on the project direction. Apply these standards to all future public and operational UI work, including incremental changes. The full owner-supplied Hometown Web Services master design directive is retained in the project conversation and remains authoritative; this project-specific summary does not replace it.
 
 ## Discovery and art direction
 Review existing brand assets, property photography, campground map, site content and booking workflows, as well as relevant real-world outfitter, campground and reservation websites. Establish audience, user tasks, brand personality, 3–5 visual characteristics, typography, color hierarchy, imagery, layout, navigation, density, borders, motion, conversion goals and signature details. Record the approved direction and design tokens here before visual implementation. Do not reuse another business's template or copy competitors. Make reversible decisions where information is missing; never invent facts.
@@ -24,12 +24,23 @@ Target WCAG 2.2 AA: semantic structure, labels, keyboard support, visible focus,
 
 Report implemented, visually verified, functionally tested, deployed, production verified and awaiting configuration as separate stages. Never claim browser review or successful real integration tests without evidence. No live reservations, charges, messages or domain cutover before authorization and reconciliation.
 
-## Approved design system (to be completed before frontend redesign)
-- Art direction: pending
-- Brand assets and imagery: pending approval
-- Typography and scale: pending
-- Color and semantic status tokens: pending
-- Grid, spacing, borders and components: pending
-- Public navigation and booking flow: pending visual approval
-- Staff navigation, calendar and operational layouts: pending visual approval
-- Copy voice and accessibility conventions: standing requirements above
+## December 13 design preview
+
+The guest plans a weekend around a trail ride. Put the choice between guided rides, rentals and a place to stay within reach on a phone. Keep the Combs location visible. Use the original badge and genuine trail photography. Local files in public/media are optimized copies from the Mill Creek homepage. Verify publication rights and final seasonal details before launch.
+
+| Reference | Decision for Mill Creek |
+| --- | --- |
+| millcreekoutfitters.com | Preserve the badge, real locations, phone access and the separate Peek paths for stays and rides. |
+| leadvilleatvtours.com | Keep the phone and reservation action easy to find. |
+| wolfpenatv.com | Give the campground and trail maps distinct links alongside lodging. |
+| atvresort.com | Make cabin types explicit. Reviewed indexed lodging pages only. |
+| coloradoadventurerentals.com | Put directions and practical rental questions near the trip choices. |
+| rmar.netlify.app | Keep the machine choice separate from route selection. |
+| silverplumerentals.com | Explain the rental option plainly. Reviewed indexed pages only. |
+| mystichillshideaway.com | Plan the overnight stay and ride on one site. |
+
+Use forest ink #132923, warm paper #F8F5EC and badge gold #FFBD4E. Reserve gold for primary actions and use text for all operational states. Barlow Condensed 800 sets headings. Source Sans 3 carries body copy and controls. Keep the 1240px reading area, compact desktop navigation, mobile menu and clear focus indicators. Prioritize location photography and readable route duration over decorative graphics. Keep prices off the preview until reconciled.
+
+The front desk opens to a time-ordered snapshot of confirmed reservations in Arkansas time. Make unit search and day filters accessible one-handed. Show totals second. Future booking detail, register and reports should preserve the selected date, filter and unit. Keep cash tender, charge to booking and physical returns distinct. Verify coverage again at handoff. A schedule row cannot authorize release.
+
+This visual proposal remains open for review. Keep the public availability gate, staff authentication, noindex and current booking paths until cutover.

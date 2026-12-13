@@ -18,6 +18,7 @@ function reset() {
   logout.hidden = true;
   login.hidden = false;
   counts.replaceChildren();
+  clearSchedule();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -95,6 +96,7 @@ login.addEventListener('submit', async (e) => {
       article.append(h, p);
       counts.append(article);
     }
+    showSchedule(info.schedule);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;
@@ -108,3 +110,71 @@ login.addEventListener('submit', async (e) => {
   }
 });
 setup();
+const day = document.querySelector('#day'),
+  type = document.querySelector('#type'),
+  search = document.querySelector('#find'),
+  events = document.querySelector('#events'),
+  message = document.querySelector('#message'),
+  updated = document.querySelector('#updated');
+const clock = (value) =>
+  new Date(value).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'America/Chicago',
+  });
+let data = null;
+function clearSchedule() {
+  data = null;
+  events.replaceChildren();
+  day.replaceChildren();
+  type.selectedIndex = 0;
+  search.value = '';
+  message.textContent = '';
+  updated.textContent = '';
+  document.querySelector('details').open = false;
+}
+function showSchedule(schedule) {
+  clearSchedule();
+  data = schedule;
+  for (const control of [day, type, search]) control.disabled = !data;
+  if (!data) {
+    message.textContent = 'Schedule unavailable. Sign in again to retry.';
+    return;
+  }
+  updated.textContent = 'Snapshot at ' + clock(data.asOf) + ' CT · Read only';
+  data.days.forEach((d, i) =>
+    day.add(
+      new Option(
+        (i === 0 ? 'Today · ' : '') +
+          new Date(d + 'T18:00:00Z').toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            weekday: 'short',
+            timeZone: 'America/Chicago',
+          }),
+        i,
+      ),
+    ),
+  );
+  draw();
+}
+function draw() {
+  if (!data) return;
+  events.replaceChildren();
+  const rows = data.events.filter(
+    (e) =>
+      e.day === Number(day.value) &&
+      (!type.selectedIndex || type.value === e.category) &&
+      e.name.toLowerCase().includes(search.value.trim().toLowerCase()),
+  );
+  for (const e of rows) {
+    const row = events.insertRow();
+    for (const value of [clock(e.time), e.action, e.name, e.status])
+      row.insertCell().textContent = value;
+    if (e.status === 'Verify clearance') row.className = 'review';
+  }
+  message.textContent = rows.length
+    ? rows.length + ' scheduled ' + (rows.length === 1 ? 'event' : 'events')
+    : 'No matching events in this snapshot.';
+}
+for (const control of [day, type, search]) control.oninput = draw;

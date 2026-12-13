@@ -1,12 +1,164 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mill Creek Outfitters | Development Preview</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
-<body><header class="site-header"><a class="brand" href="/">MILL CREEK <small>OUTFITTERS</small></a><nav><a href="#stay">Stay</a><a href="#tours">Ride</a><a href="/staff.html">Staff</a></nav></header>
-<main><div class="notice">Development preview · Live reservations are not enabled.</div><section class="hero"><p class="eyebrow">COMBS, ARKANSAS · OZARK NATIONAL FOREST</p><h1>Stay close.<br>Ride farther.</h1><p>Cabins, camping and guided off-road adventures in the Ozarks.</p><a class="button" href="#stay">Explore the campground</a></section>
-<section id="stay" class="section"><div class="heading"><div><p class="eyebrow">THE CAMPGROUND</p><h2>Find your spot.</h2></div><p>Explore our RV sites and cabins. The layout below is a schematic, not a survey.</p></div>
-<form id="dates" class="dates"><label>Arrival<input required type="date" name="start"></label><label>Departure<input required type="date" name="end"></label><button>Check dates</button></form><p id="date-status" role="status">Select dates to check availability.</p>
-<label class="picker">Find a site or cabin<select id="picker"><option value="">Choose a spot</option></select></label>
-<p class="hint">Swipe across the map or choose from the list above.</p>
-<div class="map-wrap" role="region" aria-label="Campground map" tabindex="0"><div class="map" aria-label="Campground schematic"><div class="map-top" id="map-top"></div><div class="road">Campground loop</div><div class="center"><span>Campfire area</span><span>Pavilion</span><span>Office & rentals →</span></div><div class="road">Campground loop</div><div class="map-bottom" id="map-bottom"></div></div></div><div class="legend"><span>■ Water & electric</span><span>■ Full hookup</span><span>■ Cabin</span><span id="summary">Availability unknown</span><span class="available-key">■ Available</span><span class="unavailable-key">■ Unavailable</span></div><div id="unit-detail" class="detail" aria-live="polite">Select a site or cabin for details.</div>
-<p><a id="unit-link" hidden>Link to this spot</a></p><p class="muted">Site selection is a preference until confirmed. Tent camping is offered separately. Individual tent pads are not numbered on the property map.</p></section>
-<section id="tours" class="section"><div class="heading"><div><p class="eyebrow">GUIDED UTV ADVENTURES</p><h2>Take the scenic route.</h2></div><p>Rental and ride-your-own options are subject to confirmed scheduling and requirements.</p></div><div id="tour-list" class="cards"></div><p>Custom group tours and cabin/rental packages are part of the planned booking experience.</p></section></main>
-<footer>Mill Creek Outfitters · Combs, Arkansas <a href="https://www.millcreekoutfitters.com/">Current official website</a></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Mill Creek Outfitters | Development Preview</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to trip planning</a>
+    <header class="mast">
+      <div class="wrap">
+        <a href="/" class="badge"
+          ><img src="/media/badge.webp" alt="Mill Creek Outfitters home" width="112" height="101"
+        /></a>
+        <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+        <nav id="nav">
+          <a href="#tours">Guided rides</a><a href="#rentals">UTV rentals</a
+          ><a href="#lodging">Cabins & camping</a><a href="#stay">Camp map</a
+          ><a href="#visit">Directions</a>
+        </nav>
+        <a class="phone" href="tel:+14792412245">479-241-2245</a
+        ><a class="button" href="#book">Book a trip</a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <img
+          fetchpriority="high"
+          class="cover"
+          alt="Side-by-side above a waterfall on the Blue Loop"
+          src="/media/blue-loop.webp"
+        />
+        <div class="wrap">
+          <p class="kicker">Combs, Arkansas</p>
+          <h1>Ride the Ozarks.<br />Stay at Mill Creek.</h1>
+          <p class="lead">
+            Ride straight from camp into the Ozark National Forest. Bring your own side-by-side or rent
+            one for a guided ride.
+          </p>
+          <div class="actions">
+            <a href="#tours" class="button">Explore the rides ↓</a
+            ><a href="#lodging" class="outline">Find a place to stay</a>
+          </div>
+        </div>
+      </section>
+      <section class="reserve" id="book">
+        <div class="wrap">
+          <h2>Book with Mill Creek</h2>
+          <a href="https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/klyyD"
+            >UTV rentals & tours ↗</a
+          ><a href="https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM"
+            >Cabins & campsites ↗</a
+          ><small>Reservations open in Peek</small>
+        </div>
+      </section>
+      <section id="tours" class="wrap block">
+        <p class="kicker">Guided rides</p>
+        <h2>How far do you want to go?</h2>
+        <div class="routes">
+          <div id="tour-list"></div>
+          <figure>
+            <img id="ride-photo" src="/media/creek.webp" alt="" loading="lazy" />
+            <figcaption>
+              <p id="description"></p>
+              <a id="route" href="https://www.millcreekoutfitters.com/guided-tours">Ride details ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div id="rentals" class="split">
+          <div>
+            <h3>Need a machine?</h3>
+            <p>Compare seating options before choosing a guided ride.</p>
+            <a href="https://www.millcreekoutfitters.com/utv-rentals">See UTV rentals ↗</a>
+          </div>
+          <div>
+            <h3>Bringing your own?</h3>
+            <p>Join a guided ride with your own UTV or plan a trip for your group.</p>
+            <a href="https://www.millcreekoutfitters.com/ride-your-own">Ride your own ↗</a> ·
+            <a href="https://www.millcreekoutfitters.com/group-tours">Group tours ↗</a>
+          </div>
+        </div>
+      </section>
+      <section class="lodge" id="lodging">
+        <img loading="lazy" src="/media/cabin.webp" alt="Porch of a rustic Mill Creek cabin" />
+        <div>
+          <p class="kicker">Overnight stays</p>
+          <h2>Back at camp</h2>
+          <p>
+            Choose a bunk, rustic or deluxe cabin. Bringing a camper? Sites 1–5 have water and electric.
+            Sites 6–14 add sewer. Tent camping is also available.
+          </p>
+          <a class="button" href="#stay">Explore the map ↓</a>
+          <p>
+            <a href="https://www.millcreekoutfitters.com/cabins">Compare cabins ↗</a> ·
+            <a href="https://www.millcreekoutfitters.com/camping-and-rv-sites">RV & tent sites ↗</a>
+          </p>
+        </div>
+      </section>
+      <section id="stay" class="wrap block">
+        <p class="kicker">Campground layout</p>
+        <h2>Cabins & RV sites</h2>
+        <p>
+          This preview shows a simplified layout. <a href="#book">Check current dates in Peek</a> before
+          making plans.
+        </p>
+        <form id="dates" class="dates">
+          <label>Arrival<input required type="date" name="start" /></label
+          ><label>Departure<input required type="date" name="end" /></label><button>Check dates</button>
+        </form>
+        <p id="date-status" role="status">Select dates to check availability.</p>
+        <label class="picker"
+          >Find a site or cabin<select id="picker">
+            <option value="">Choose a spot</option>
+          </select></label
+        >
+        <p class="hint">Swipe across the map or choose from the list above.</p>
+        <div class="map-wrap" role="region" aria-label="Campground map" tabindex="0">
+          <div class="map" aria-label="Campground schematic">
+            <div class="map-top" id="map-top"></div>
+            <div class="road">Campground loop</div>
+            <div class="center">
+              <span>Campfire area</span><span>Pavilion</span><span>Office & rentals →</span>
+            </div>
+            <div class="road">Campground loop</div>
+            <div class="map-bottom" id="map-bottom"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span>■ Water & electric</span><span>■ Full hookup</span><span>■ Cabin</span
+          ><span id="summary">Availability unknown</span><span class="available-key">■ Available</span
+          ><span class="unavailable-key">■ Unavailable</span>
+        </div>
+        <div id="unit-detail" class="detail" aria-live="polite">Select a site or cabin for details.</div>
+        <p><a id="unit-link" hidden>Link to this spot</a></p>
+        <p class="muted">
+          Site selection is a preference until confirmed. Tent camping is offered separately. Individual
+          tent pads are not numbered on the property map.
+        </p>
+      </section>
+    </main>
+    <footer id="visit">
+      <div class="wrap">
+        <div>
+          <h3>Mill Creek Outfitters</h3>
+          <a
+            href="https://www.google.com/maps/search/?api=1&amp;query=Mill+Creek+Outfitters+Combs+Arkansas"
+            >145 Madison 5334, Combs, AR 72721 ↗</a
+          >
+        </div>
+        <div>
+          <a href="tel:+14792412245">479-241-2245</a><br /><a
+            href="mailto:contact@millcreekoutfitters.com"
+            >contact@millcreekoutfitters.com</a
+          >
+        </div>
+        <a href="https://www.millcreekoutfitters.com/ozark-trail-map">Trail maps ↗</a
+        ><a href="/staff.html">Staff sign-in</a>
+      </div>
+    </footer>
+  </body>
+</html>
