@@ -707,3 +707,46 @@ summary {
     background: linear-gradient(transparent 12%, #152622cc 39%, #152622 58%);
   }
 }
+
+/* Original-site content direction. Scoped to the guest preview; staff UI stays unchanged. */
+.heritage-preview .contact-strip {background:var(--ink);color:var(--paper);font-size:14px;border-bottom:1px solid #ffffff36}
+.heritage-preview .contact-strip .wrap {display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding:8px 0}
+.heritage-preview .contact-strip a {font-weight:400}
+.heritage-preview .contact-strip a:hover {color:var(--gold)}
+.heritage-preview .mast .wrap {gap:clamp(12px,1.5vw,23px)}
+.heritage-preview .mast .button {margin-left:auto;white-space:nowrap}
+.heritage-preview .hero h1 {max-width:850px;font-size:clamp(48px,5.7vw,86px);line-height:1.02}
+.heritage-preview .hero .lead {max-width:600px}
+.heritage-preview .adventure h2 {text-align:center;margin-bottom:32px}
+.heritage-preview .adventure-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,38px)}
+.heritage-preview .adventure-grid article {display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.heritage-preview .adventure-grid img {display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:20px}
+.heritage-preview .adventure-grid h3 {font-size:clamp(26px,2.4vw,35px)}
+.heritage-preview .adventure-grid p {margin:12px 0 20px}
+.heritage-preview .adventure-grid .button {margin-top:auto}
+.heritage-preview .basecamp {background:#eee9db;padding:clamp(40px,5vw,74px) 0}
+.heritage-preview .basecamp p,.heritage-preview .trail-help p {max-width:760px}
+.heritage-preview .basecamp details {max-width:850px;padding:17px 0}
+.heritage-preview .basecamp details:first-of-type {margin-top:24px}
+.heritage-preview .basecamp details p {margin-bottom:0}
+@media(max-width:1180px) {
+ .heritage-preview #menu {display:block;background:transparent;color:white;padding:10px;margin-left:auto}
+ .heritage-preview #nav {display:none;position:absolute;top:100%;left:0;width:100%;background:var(--ink);padding:20px 6%}
+ .heritage-preview #nav.open {display:grid}
+ .heritage-preview #nav a {padding:8px}
+ .heritage-preview .mast .button {margin-left:0}
+}
+@media(max-width:760px) {
+ .heritage-preview .contact-strip .wrap {gap:6px 15px;font-size:13px}
+ .heritage-preview .contact-strip span {width:100%}
+ .heritage-preview .adventure-grid {grid-template-columns:1fr;gap:36px}
+ .heritage-preview .adventure-grid img {aspect-ratio:16/9}
+ .heritage-preview .adventure h2 {text-align:left}
+}
+@media(max-width:620px) {
+ .heritage-preview .hero h1 {font-size:clamp(35px,9vw,56px)}
+ .heritage-preview .hero {min-height:0;padding-top:235px;padding-bottom:35px}
+ .heritage-preview .hero .cover {height:100%;object-position:68% 40%}
+ .heritage-preview .hero:after {background:linear-gradient(180deg,transparent 4%,#152622b3 30%,#152622 61%)}
+ .heritage-preview .actions a {flex:1 1 100%}
+}
