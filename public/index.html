@@ -8,21 +8,17 @@
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
-  <body>
+  <body class="heritage-preview">
     <a class="skip" href="#main">Skip to trip planning</a>
+    <div class="contact-strip"><div class="wrap"><span>145 Madison 5334, Combs, AR 72721</span><a href="mailto:contact@millcreekoutfitters.com">contact@millcreekoutfitters.com</a><a href="tel:+18706923625">870-692-3625</a><a href="tel:+14792412245">479-241-2245</a></div></div>
     <header class="mast">
       <div class="wrap">
         <a href="/" class="badge"
           ><img src="/media/badge.webp" alt="Mill Creek Outfitters home" width="112" height="101"
         /></a>
         <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
-        <nav id="nav">
-          <a href="#tours">Guided rides</a><a href="#rentals">UTV rentals</a
-          ><a href="#lodging">Cabins & camping</a><a href="#stay">Camp map</a
-          ><a href="#visit">Directions</a>
-        </nav>
-        <a class="phone" href="tel:+14792412245">479-241-2245</a
-        ><a class="button" href="#book">Book a trip</a>
+        <nav id="nav"><a href="#tours">Guided Tours</a><a href="#rentals">UTV Rentals</a><a href="#lodging">Lodging</a><a href="#stay">Campground Map</a><a href="#about">About</a><a href="#visit">Contact</a></nav>
+        <a class="button" href="#book">Book Now</a>
       </div>
     </header>
     <main id="main">
@@ -35,15 +31,9 @@
         />
         <div class="wrap">
           <p class="kicker">Combs, Arkansas</p>
-          <h1>Ride the Ozarks.<br />Stay at Mill Creek.</h1>
-          <p class="lead">
-            Ride straight from camp into the Ozark National Forest. Bring your own side-by-side or rent
-            one for a guided ride.
-          </p>
-          <div class="actions">
-            <a href="#tours" class="button">Explore the rides ↓</a
-            ><a href="#lodging" class="outline">Find a place to stay</a>
-          </div>
+          <h1>Your #1 weekend riding destination in Northwest Arkansas</h1>
+          <p class="lead">Cabins, RV sites and UTV rentals with access to hundreds of miles of Ozark ATV trails!</p>
+          <div class="actions"><a href="https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/klyyD" class="button">Book UTV Rental / Tour</a><a href="https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM" class="outline">Book Cabins / RV Sites</a></div>
         </div>
       </section>
       <section class="reserve" id="book">
@@ -56,9 +46,16 @@
           ><small>Reservations open in Peek</small>
         </div>
       </section>
-      <section id="tours" class="wrap block">
-        <p class="kicker">Guided rides</p>
-        <h2>How far do you want to go?</h2>
+      <section class="wrap block adventure" aria-labelledby="adventure-heading">
+<h2 id="adventure-heading">Choose Your Adventure</h2>
+<div class="adventure-grid">
+<article><img src="/media/creek.webp" alt="Ozark trail waterfall" loading="lazy" /><h3>Guided UTV Tours</h3><p>Explore waterfalls and overlooks with a local guide.</p><a class="button" href="#tours">View Tours</a></article>
+<article><img src="/media/blue-loop.webp" alt="Side-by-side on an Ozark trail" loading="lazy" /><h3>UTV Rentals – Guided</h3><p>Choose a Kawasaki KRX 1000 rental or explore the trails on a guided ride.</p><a class="button" href="#rentals">View Rentals</a></article>
+<article><img src="/media/cabin.webp" alt="Mill Creek cabin" loading="lazy" /><h3>Cabins &amp; RV / Tent Sites</h3><p>Make camp close to the trails, with cabins and RV or tent camping.</p><a class="button" href="#lodging">View Lodging</a></article>
+</div></section>
+<section class="basecamp" aria-labelledby="basecamp-heading"><div class="wrap"><h2 id="basecamp-heading">Your Basecamp for Ozark Trail Riding</h2><p>Stay on-site in Combs, about 35 minutes from Fayetteville. Ride straight from camp into the Ozark National Forest, from short scenic loops to full-day adventures.</p><a href="https://www.millcreekoutfitters.com/about-the-property">Explore the property</a></div></section>
+<section id="tours" class="wrap block">
+        <h2>Popular Guided Rides</h2><p>Choose from shorter scenic trips, waterfall tours and full-day routes.</p>
         <div class="routes">
           <div id="tour-list"></div>
           <figure>
@@ -87,7 +84,7 @@
         <img loading="lazy" src="/media/cabin.webp" alt="Porch of a rustic Mill Creek cabin" />
         <div>
           <p class="kicker">Overnight stays</p>
-          <h2>Back at camp</h2>
+          <h2>Stay and Ride to the Trails</h2>
           <p>
             Choose a bunk, rustic or deluxe cabin. Bringing a camper? Sites 1–5 have water and electric.
             Sites 6–14 add sewer. Tent camping is also available.
@@ -100,8 +97,7 @@
         </div>
       </section>
       <section id="stay" class="wrap block">
-        <p class="kicker">Campground layout</p>
-        <h2>Cabins & RV sites</h2>
+        <h2>Campground Map</h2>
         <p>
           This preview shows a simplified layout. <a href="#book">Check current dates in Peek</a> before
           making plans.
@@ -140,7 +136,10 @@
           tent pads are not numbered on the property map.
         </p>
       </section>
-    </main>
+    <section id="about" class="basecamp" aria-labelledby="about-heading"><div class="wrap"><h2 id="about-heading">Built by Someone Who Knows These Trails</h2><p>Silas founded Mill Creek Outfitters to share his love of riding and give visitors a comfortable place to stay while exploring Northwest Arkansas.</p><a href="https://www.millcreekoutfitters.com/about">Read More About Us</a></div></section>
+<section class="wrap block trail-help" aria-labelledby="trail-heading"><h2 id="trail-heading">New to the Trails?</h2><p>Download the official Ozark motor-vehicle map and use Avenza to follow your location while riding.</p><a class="button" href="https://www.millcreekoutfitters.com/ozark-trail-map">Get the Trail Map</a><p><a href="https://www.millcreekoutfitters.com/gallery">View Gallery</a> · <a href="https://www.millcreekoutfitters.com/food-and-essentials">Food &amp; Essentials</a></p></section>
+<section class="basecamp" aria-labelledby="faq-heading"><div class="wrap"><h2 id="faq-heading">Planning a Weekend at Mill Creek?</h2><details><summary>Can we ride straight from the property?</summary><p>Yes. The Mill Creek OHV trail system is accessible from the property.</p></details><details><summary>Do I need my own UTV?</summary><p>No. Rentals and guided tours are available.</p></details><details><summary>Can we stay on-site?</summary><p>Yes. Choose a cabin, RV site or tent camping.</p></details><details><summary>Is Wi-Fi available?</summary><p>Yes, at cabins and RV sites. Connection information is provided at check-in.</p></details><a href="https://www.millcreekoutfitters.com/faq">View all FAQs</a></div></section>
+</main>
     <footer id="visit">
       <div class="wrap">
         <div>
@@ -151,7 +150,7 @@
           >
         </div>
         <div>
-          <a href="tel:+14792412245">479-241-2245</a><br /><a
+          <a href="tel:+18706923625">870-692-3625</a><br /><a href="tel:+14792412245">479-241-2245</a><br /><a
             href="mailto:contact@millcreekoutfitters.com"
             >contact@millcreekoutfitters.com</a
           >
