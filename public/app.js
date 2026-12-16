@@ -38,7 +38,7 @@ function currentDates(){
 function fillCard(parent,region,interactive=false){
   parent.replaceChildren();
   const img=document.createElement('img');
-  img.src=region.photo; img.alt=region.caption; img.loading='lazy';
+  img.alt=region.caption; img.loading='eager'; img.src=region.photo;
   img.addEventListener('error',()=>{img.hidden=true;});
   const body=document.createElement('div');
   const title=document.createElement('strong'); title.textContent=region.label+(region.type?' — '+region.type:'');
@@ -87,12 +87,14 @@ function render() {
   if (chosen) {
     link.href = regionLink(chosen.key,...currentDates());
     link.textContent = 'Link to ' + chosen.label;
-  } else detail.textContent = 'Select a site or cabin for details.';
+  } else detail.textContent = 'Select a site, cabin or facility for details.';
   if(chosen) fillCard(detail,chosen,true);
   if(hovering) fillCard(hover,hovering);
 }
 const overlay=document.querySelector('#map-overlay');
-document.querySelector('#camp-art').src=mapArtwork;
+const art=document.querySelector('#camp-art');
+art.addEventListener('error',()=>{overlay.hidden=true;status.textContent='Map image could not load. Choose a spot from the list.';});
+art.src=mapArtwork;
 for(const region of regions){
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
   path.setAttribute('d',region.shape);
@@ -203,6 +205,7 @@ form.addEventListener('submit', async (event) => {
     if (rev !== revision) return;
     availability = result.units;
     status.textContent = 'Showing ' + start + ' to ' + end + '. No reservation is confirmed.';
+    const share=new URL(location.href);share.searchParams.set('start',start);share.searchParams.set('end',end);history.replaceState(null,'',share);
     render();
   } catch {
     if (rev !== revision) return;

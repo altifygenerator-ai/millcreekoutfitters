@@ -729,3 +729,6 @@ summary {
 .map-state.available {color:#226534;}
 .map-state.unavailable {color:#982d2a;}
 @media(max-width:620px){.detail:has(img){grid-template-columns:1fr;}.detail img{max-height:220px;}}
+
+.map-hover img {height:120px;aspect-ratio:7/3;}
+@media (max-width: 900px) { .hint {display:block;} }

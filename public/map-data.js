@@ -3,7 +3,8 @@ const cdn = 'https://irp.cdn-website.com/4a0d8e13/dms3rep/multi/opt/';
 const original = 'https://www.millcreekoutfitters.com';
 export const mapArtwork = cdn + 'Mill%2BCreek%2BOutfitters%2B%28Campground%2BMap%29%2BMarch%2B2026-2-1920w.jpg';
 const full = { photo: cdn+'FHUsite-2-1920w.jpg', caption:'Full hookup site example', url:original+'/camping/full-hookup-rv-sites' };
-const water = { photo:cdn+'9cd0fec9d3d6f999ac0ffb4487dcacf3%2B%281%29-1920w.jpg', caption:'Campground overview',url:original+'/camping/water-and-electric-rv-tent-sites' };
+const overview = cdn+'9cd0fec9d3d6f999ac0ffb4487dcacf3%2B%281%29-1920w.jpg';
+const water = { photo:cdn+'ddfc06e538f5493a2f6cf0bca15e1cf6--281-29--281-29-1920w.png', caption:'Water and electric site examples',url:original+'/camping/water-and-electric-rv-tent-sites' };
 const bunk = {photo:cdn+'IMG_8585-1920w.jpg',caption:'Bunk cabin example',url:original+'/lodging/bunk-cabins'};
 const rustic = {photo:cdn+'IMG_8520-1920w.jpg',caption:'Rustic cabin example',url:original+'/lodging/rustic-cabins'};
 const deluxe = {photo:cdn+'IMG_7941-1920w.jpeg',caption:'Deluxe double-queen example; exact E/F bed layout not yet confirmed',url:original+'/cabins'};
@@ -27,16 +28,16 @@ const rvShapes = {
 };
 const cabinShape=(x)=>'M '+(x-25)+' 123 L '+(x-2)+' 109 L '+(x+19)+' 118 L '+(x+25)+' 178 L '+(x+26)+' 205 L '+(x-25)+' 205 Z';
 export const unitRegions=Object.freeze(units.map(u=>({...u,...unitMedia(u),shape:u.kind==='rv'?rvShapes[Number(u.key.slice(3))]:cabinShape({a:978,b:923,c:868,d:813,e:758,f:703}[u.key.at(-1)])})));
-const area=(key,label,detail,shape,url=original+'/about-the-property',photo=water.photo,caption='Campground overview')=>({key,label,detail,shape,url,photo,caption,kind:'area'});
+const area=(key,label,detail,shape,url=original+'/about-the-property',photo=overview,caption='Campground overview')=>({key,label,detail,shape,url,photo,caption,kind:'area'});
 export const areaRegions=Object.freeze([
  area('shower','Shower house','Shared bathhouse for campground guests.','M 1068 78 H 1140 V 135 H 1068 Z'),
  area('dump','Dump station','Dump access for RV guests.','M 1040 151 H 1159 V 192 H 1040 Z'),
- area('pavilion','Pavilion','Central gathering space.','M 982 239 L 1118 214 L 1151 281 L 1135 315 L 1000 321 Z'),
+ area('pavilion','Pavilion','Central gathering space.','M 982 239 L 1118 214 L 1151 281 L 1135 315 L 1000 321 Z',original+'/about-the-property',cdn+'IMG_5425-1920w.jpg','Mill Creek pavilion and campground'),
  area('campfire','Campfire area','Central campfire shown on the property map.','M 821 268 H 866 V 330 H 821 Z'),
- area('office','Office / camp host','Check in and ask about on-site supplies.','M 1190 178 L 1278 100 L 1325 139 L 1279 206 L 1241 204 Z',original+'/contact'),
+ area('office','Office / camp host','Check in and ask about on-site supplies.','M 1190 178 L 1278 100 L 1325 139 L 1279 206 L 1241 204 Z',original+'/contact',cdn+'2.5%2BHour%2BBlue%2BLoop%2BTour-1-1920w.jpg','Mill Creek rental building and vehicles'),
  area('fuel','91-octane fuel','Fuel is available on the property.','M 1301 177 H 1360 V 245 H 1301 Z'),
  area('gas','Gas / propane','Propane is available on-site.','M 1149 215 H 1192 V 275 H 1149 Z'),
- area('rentals','UTV rentals','Explore rental and guided ride options. Lodging dates do not check vehicle availability.','M 1275 270 L 1368 262 L 1408 211 L 1440 213 L 1465 300 L 1432 326 L 1375 333 L 1280 352 Z',original+'/utv-rentals','/media/blue-loop.webp','Mill Creek trail ride'),
+ area('rentals','UTV rentals','Explore rental and guided ride options. Lodging dates do not check vehicle availability.','M 1275 270 L 1368 262 L 1408 211 L 1440 213 L 1465 300 L 1432 326 L 1375 333 L 1280 352 Z',original+'/utv-rentals',cdn+'2.5%2BHour%2BBlue%2BLoop%2BTour-1-1920w.jpg','Mill Creek rental vehicles'),
  area('parking-west','Day parking (west)','Day parking area; not an overnight campsite.','M 927 441 L 1167 393 L 1191 486 L 949 526 Z'),
  area('parking-east','Day parking (east)','Day parking area; not an overnight campsite.','M 1257 379 L 1441 347 L 1456 430 L 1261 475 Z')
 ]);
