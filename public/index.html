@@ -103,8 +103,7 @@
         <p class="kicker">Campground layout</p>
         <h2>Cabins & RV sites</h2>
         <p>
-          This preview shows a simplified layout. <a href="#book">Check current dates in Peek</a> before
-          making plans.
+          Explore the original campground map. Choose your dates to see which sites and cabins are available.
         </p>
         <form id="dates" class="dates">
           <label>Arrival<input required type="date" name="start" /></label
@@ -116,22 +115,18 @@
             <option value="">Choose a spot</option>
           </select></label
         >
-        <p class="hint">Swipe across the map or choose from the list above.</p>
+        <p class="hint">Swipe across the map or choose from the list above. Tap a spot for details.</p>
         <div class="map-wrap" role="region" aria-label="Campground map" tabindex="0">
-          <div class="map" aria-label="Campground schematic">
-            <div class="map-top" id="map-top"></div>
-            <div class="road">Campground loop</div>
-            <div class="center">
-              <span>Campfire area</span><span>Pavilion</span><span>Office & rentals →</span>
-            </div>
-            <div class="road">Campground loop</div>
-            <div class="map-bottom" id="map-bottom"></div>
+          <div class="map original-map">
+            <img id="camp-art" width="1536" height="768" alt="Original Mill Creek campground layout with numbered RV sites, cabins A through F, roads and facilities" />
+            <svg id="map-overlay" viewBox="0 0 1536 768" aria-label="Interactive sites and facilities"></svg>
           </div>
         </div>
+        <aside id="map-hover" class="map-hover" hidden aria-hidden="true"></aside>
         <div class="legend">
           <span>■ Water & electric</span><span>■ Full hookup</span><span>■ Cabin</span
           ><span id="summary">Availability unknown</span><span class="available-key">■ Available</span
-          ><span class="unavailable-key">■ Unavailable</span>
+          ><span class="unavailable-key">■ Unavailable</span><span>□ Not checked</span>
         </div>
         <div id="unit-detail" class="detail" aria-live="polite">Select a site or cabin for details.</div>
         <p><a id="unit-link" hidden>Link to this spot</a></p>

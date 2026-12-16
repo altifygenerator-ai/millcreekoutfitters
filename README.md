@@ -5,7 +5,7 @@ Development scaffold for a replacement booking platform. Public-safe source only
 Node 22+: npm ci --ignore-scripts followed by npm test. Serve public/ using a local HTTP server for the public preview. Vercel supports the /api functions; set environment variables in the hosting dashboard, not in Git. The optional staff read-only API is OFF by default. It requires Supabase Auth and an active owner/manager row in mc_staff. No booking, payment, email or insurance mutation is implemented in this release.
 
 ## Current scope
-- Responsive property and tour catalog, actual numbered accommodation identifiers, interactive schematic and date selection. Live map status requires explicit enablement, verified inventory and reconciled allocations. Missing or duplicate identifiers fail closed.
+- Responsive property and tour catalog, actual numbered accommodation identifiers, interactive original campground artwork and date selection. Live map status requires explicit enablement, verified inventory and reconciled allocations. Missing or duplicate identifiers fail closed.
 - Staff sign-in and restricted, read-only inventory/reservation summary integration, disabled until configured.
 - Tests for date inputs and public catalog consistency.
 - Existing Supabase schema remains the source of truth; the four deployed SQL migrations are preserved in supabase/migrations. Apply migrations in version order to an empty development database.
@@ -25,3 +25,6 @@ Do not enable MCO_ENABLE_PUBLIC_AVAILABILITY or MCO_INVENTORY_RECONCILED until n
 
 ## Guest and front desk preview
 The guest site points to the existing external reservation pages. Test links without completing a transaction. The staff snapshot shows confirmed allocation starts and ends for three Arkansas calendar days. A failed or partial schedule query is displayed as unavailable. This is a point-in-time schedule, not a dispatch or clearance control. See DESIGN.md for reference decisions.
+
+## Original campground map
+The matching March 2026 original artwork is used at its full 2:1 aspect ratio; hotspots are defined in public/map-data.js. Preview photos are property-owned original-site category examples, not verified individual site photos. E/F bed-layout assignment remains unconfirmed. Shared facilities are informational and never report lodging availability. Before domain cutover, archive the original artwork and category photos locally and replace CDN URLs; the current preview uses the original site's CDN. The selected unit and valid dates are shareable; Peek remains the booking destination until named inventory and native booking are reconciled.

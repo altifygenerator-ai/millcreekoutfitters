@@ -707,3 +707,25 @@ summary {
     background: linear-gradient(transparent 12%, #152622cc 39%, #152622 58%);
   }
 }
+
+/* Original artwork is never cropped or redrawn. SVG uses the exact image coordinate space. */
+.original-map {position:relative;min-width:850px;padding:0;aspect-ratio:2;background:#213d34;}
+.original-map img {display:block;width:100%;height:auto;aspect-ratio:2;}
+#map-overlay {position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.map-region {fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer;outline:none;vector-effect:non-scaling-stroke;}
+.map-region[data-status="available"] {fill:#21a65045;stroke:#1a7740;}
+.map-region[data-status="unavailable"] {fill:#d83e364f;stroke:#a82824;}
+.map-region:hover,.map-region:focus-visible,.map-region[aria-pressed="true"] {stroke:#ffbd4e;stroke-width:4;fill:#ffbd4e38;}
+.map-region[data-status="available"]:hover,.map-region[data-status="available"]:focus-visible,.map-region[data-status="available"][aria-pressed="true"] {fill:#21a65065;}
+.map-region[data-status="unavailable"]:hover,.map-region[data-status="unavailable"]:focus-visible,.map-region[data-status="unavailable"][aria-pressed="true"] {fill:#d83e3665;}
+.map-hover {position:fixed;z-index:20;width:min(280px,calc(100vw - 16px));background:var(--paper);border:1px solid #857c65;border-radius:6px;box-shadow:0 8px 24px #0005;pointer-events:none;overflow:hidden;font-size:15px;}
+.map-hover img {width:100%;height:120px;object-fit:cover;display:block;}
+.map-hover > div {padding:10px 14px;}
+.map-hover p,.detail p {margin:5px 0;}
+.map-hover small,.detail small {display:block;color:#575c54;font-size:12px;}
+.detail:has(img) {display:grid;grid-template-columns:minmax(100px,210px) 1fr;gap:16px;align-items:start;}
+.detail img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;}
+.map-state {font-weight:700;}
+.map-state.available {color:#226534;}
+.map-state.unavailable {color:#982d2a;}
+@media(max-width:620px){.detail:has(img){grid-template-columns:1fr;}.detail img{max-height:220px;}}
