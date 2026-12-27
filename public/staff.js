@@ -1,3 +1,4 @@
+import { setCalendarSession, resetOperationsCalendar } from './operations-calendar.js';
 import { setMigrationSession, resetMigrationReview } from './migration-review.js';
 const login = document.querySelector('#login'),
   status = document.querySelector('#status'),
@@ -21,6 +22,7 @@ function reset() {
   counts.replaceChildren();
   clearSchedule();
   resetMigrationReview();
+  resetOperationsCalendar();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -100,6 +102,7 @@ login.addEventListener('submit', async (e) => {
     }
     showSchedule(info.schedule);
     setMigrationSession(accessToken);
+    setCalendarSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;

@@ -61,6 +61,26 @@
           <tbody id="events"></tbody>
         </table>
         <p>Confirmed allocations in the new system only. Peek reservations are not included until reconciled. Check insurance and waivers before releasing a vehicle.</p>
+        <details id="calendar-panel">
+          <summary>Operations calendar</summary>
+          <p>Confirmed allocations, maintenance, external blocks, active holds and turnaround in the new system. Peek snapshot records remain in migration review.</p>
+          <form id="calendar-form" class="filters calendar-filters">
+            <label>Starting date<input type="date" name="start" required></label>
+            <label>Period<select name="days"><option value="7">7 days</option><option value="14">14 days</option></select></label>
+            <button type="submit" id="calendar-load" disabled>Load calendar</button>
+          </form>
+          <p id="calendar-message" role="status"></p>
+          <div id="calendar-content" hidden>
+            <div class="filters">
+              <label>Resource type<select id="calendar-kind"><option value="">All resources</option><option value="campsite">Campsites</option><option value="cabin">Cabins</option><option value="atv">UTVs</option><option value="activity">Tours and activities</option></select></label>
+              <label>Find a resource<input id="calendar-find" type="search"></label>
+            </div>
+            <div class="calendar-scroll" tabindex="0" role="region" aria-label="Resource calendar, horizontally scrollable">
+              <table id="calendar-table"><thead><tr></tr></thead><tbody></tbody></table>
+            </div>
+            <p id="calendar-detail" role="status"></p>
+          </div>
+        </details>
         <details id="migration-panel">
           <summary>Peek migration review</summary>
           <p>Review the imported reservations and rate list before moving to the new booking system. Nothing here changes a live reservation.</p>
