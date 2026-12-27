@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {planVquipInboundReview} from '../lib/vquip-inbound-review.mjs';
+const assignment='manifest.manifest-product.product.assigned', unassignment='manifest.manifest-product.product.unassigned';
+const event={eventType:assignment,eventId:'synthetic-event-1',reservationId:101,manifestId:201,productId:301};
+const link={source:'website',ownershipVerified:true,mappingVerified:true,reservationId:101,manifestId:201,productId:301,allocationId:'synthetic-local-1',state:'confirmed'};
+const snapshot={verified:true,reservationId:101,manifestId:201,productId:301,state:'open',assigned:true};
+const input={event,verifiedLinks:[link],priorEventIds:new Set(),currentProviderSnapshot:snapshot};
+test('known assignment only recommends staff review',()=>assert.deepEqual(planVquipInboundReview(input),{action:'assignment_review',allocationId:link.allocationId,eventId:event.eventId,assigned:true}));
+test('unknown vendor-owned record never creates local reservation',()=>assert.equal(planVquipInboundReview({...input,verifiedLinks:[]}).reason,'unmatched_vendor_reservation'));
+test('Peek-owned booking cannot move into native integration',()=>assert.equal(planVquipInboundReview({...input,verifiedLinks:[{...link,source:'peek'}]}).reason,'external_or_unverified_owner'));
+test('duplicates and ambiguous ownership are rejected',()=>{assert.equal(planVquipInboundReview({...input,priorEventIds:new Set([event.eventId])}).action,'none');assert.equal(planVquipInboundReview({...input,verifiedLinks:[link,link]}).reason,'ambiguous_vendor_reservation')});
+test('wrong IDs and mismatched assets are not accepted',()=>{assert.equal(planVquipInboundReview({...input,event:{...event,reservationId:'101'}}).reason,'invalid_event_identity');assert.equal(planVquipInboundReview({...input,event:{...event,productId:999}}).reason,'product_mapping_mismatch')});
+test('unassignment needs verified current vendor state',()=>{const e={...event,eventType:unassignment};assert.equal(planVquipInboundReview({...input,event:e}).reason,'out_of_order_or_conflicting_event');assert.equal(planVquipInboundReview({...input,event:e,currentProviderSnapshot:{...snapshot,assigned:false}}).assigned,false);assert.equal(planVquipInboundReview({...input,currentProviderSnapshot:null}).reason,'provider_snapshot_unverified')});
+test('cancelled local or unknown event remains review-only',()=>{assert.equal(planVquipInboundReview({...input,verifiedLinks:[{...link,state:'cancelled'}]}).reason,'local_state_requires_review');assert.equal(planVquipInboundReview({...input,event:{...event,eventType:'launch.completed'}}).reason,'event_contract_unverified')});

@@ -4,7 +4,7 @@ const supported = new Set([
 "manifest.manifest-product.product.assigned","manifest.manifest-product.product.unassigned",
 "end-rental.employee-tip.created","end-rental.employee-tip.updated"
 ]);
-const knownKeys = new Set(["event","eventType","event_type","name","type","id","eventId","event_id","timestamp","createdAt","occurredAt","data","payload","detail","reservation","reservationId","reservation_id","booking","bookingId","booking_id","manifest","manifestId","manifest_id","guest","guestId","guest_id","product","productId","product_id","companyId","company_id","status","items","metadata","version","source","test"]);
+const knownKeys = new Set(["event","eventType","event_type","eventName","event_name","name","type","id","eventId","event_id","timestamp","createdAt","occurredAt","data","payload","detail","reservation","reservationId","reservation_id","booking","bookingId","booking_id","manifest","manifestId","manifest_id","guest","guestId","guest_id","product","productId","product_id","companyId","company_id","status","items","metadata","version","source","test"]);
 const cap=262144;
 const json=(status:number,obj:unknown)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
 async function digest(value:Uint8Array|string):Promise<string>{
@@ -21,6 +21,56 @@ function shape(x:Record<string,unknown>){
  }
  return {field_count:Object.keys(x).length,known_fields:result};
 }
+
+type Parsed = {data:Record<string,unknown>|null,batch?:Record<string,unknown>[],format:string,media_type:string,reason?:string,markers?:string[],observed_events?:string[]};
+function mediaType(header:string|null){
+ const mime=(header??"").split(";")[0].trim().toLowerCase();
+ if(!mime)return "missing";
+ return ["application/json","application/x-www-form-urlencoded","text/plain","application/xml","text/xml","multipart/form-data"].includes(mime)?mime:"other";
+}
+function recognizedType(data:Record<string,unknown>|null){
+ const nested=obj(data?.event);const candidates=[data?.eventType,data?.event_type,data?.eventName,data?.event_name,data?.type,data?.name,data?.event,nested?.type,nested?.name];
+ return candidates.find(v=>typeof v==="string"&&supported.has(v)) as string|undefined;
+}
+function parseWebhook(raw:Uint8Array,header:string|null):Parsed {
+ const media_type=mediaType(header);
+ let value:string;
+ try { value=new TextDecoder("utf-8",{fatal:true}).decode(raw).trim(); }
+ catch { return {data:null,format:"binary",media_type,reason:"invalid_utf8"}; }
+ let decoded:unknown;
+ try {
+  decoded=JSON.parse(value);
+  if(obj(decoded))return {data:obj(decoded),format:"json_object",media_type};
+  // Observed vendor deliveries are JSON arrays of event envelopes. Bound batch size,
+  // require every member to be an object with a supported event, and never execute a batch.
+  if(Array.isArray(decoded)&&decoded.length>0&&decoded.length<=100&&decoded.every(v=>obj(v)&&recognizedType(obj(v)))){
+   return {data:null,batch:decoded as Record<string,unknown>[],format:"json_array",media_type};
+  }
+  if(typeof decoded==="string"){
+   try {const inner=obj(JSON.parse(decoded));if(inner)return {data:inner,format:"json_string_object",media_type};}catch{/* no executable parsing */}
+  }
+ }catch{/* investigate alternate encodings */}
+ if(media_type==="application/x-www-form-urlencoded"||/^[A-Za-z][A-Za-z0-9_-]{0,31}=/.test(value)){
+  // Accept only a single event name and JSON object if a form wrapping an event is present.
+  const params=new URLSearchParams(value), form:Record<string,unknown>=Object.create(null);
+  let duplicate=false;
+  for(const [key,val] of params){
+   if(!knownKeys.has(key))continue;
+   if(Object.hasOwn(form,key)){duplicate=true;break;}
+   if(["data","payload","detail","event"].includes(key)){
+    try{form[key]=obj(JSON.parse(val))??val;}catch{form[key]=val;}
+   }else form[key]=val;
+  }
+  if(!duplicate&&[form.eventType,form.event_type,form.eventName,form.event_name,form.type,form.name,form.event].some(v=>typeof v==="string"&&supported.has(v)))
+   return {data:form,format:"form_encoded",media_type};
+ }
+ // Only known literals and syntax class are stored, never opaque body text or field values.
+ const markers=[...knownKeys].filter(key=>new RegExp('(?:^|[\\s,{&\\[])["\\\']?'+key+'["\\\']?\\s*[:=]').test(value));
+ const observed_events=[...supported].filter(name=>value.includes(name));
+ const format=!value?"empty":Array.isArray(decoded)?"json_array":typeof decoded==="string"?"json_string":value.startsWith("{")?"object_like":value.startsWith("[")?"array_like":value.startsWith("<")?"xml_like":value.includes("=")?"key_value_like":"other_text";
+ return {data:null,format,media_type,reason:raw.length?"unsupported_envelope":"empty_body",markers,observed_events};
+}
+
 async function readBody(req:Request):Promise<Uint8Array|null>{
  if(!req.body)return new Uint8Array();
  const r=req.body.getReader(), chunks:Uint8Array[]=[];let size=0;
@@ -44,18 +94,20 @@ Deno.serve(async(req:Request)=>{
   if(Number(req.headers.get("content-length")||0)>cap)return json(413,{error:"payload_too_large"});
   const raw=await readBody(req);
   if(raw===null)return json(413,{error:"payload_too_large"});
-  let data:Record<string,unknown>|null;
-  try{data=obj(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw)));}catch{return json(400,{error:"invalid_json"});}
-  if(!data)return json(400,{error:"invalid_envelope"});
-  const nested=obj(data.event);const candidates=[data.eventType,data.event_type,data.type,data.name,data.event,nested?.type,nested?.name];
-  const eventType=candidates.find(v=>typeof v==="string"&&supported.has(v))??"unknown";
+  const parsed=parseWebhook(raw,req.headers.get("content-type"));
+  const data=parsed.data;
+  const events=parsed.batch?.map(v=>recognizedType(v)!);
+  const eventType=events?.length?(new Set(events).size===1?events[0]:"unknown"):recognizedType(data)??"unknown";
+  if(!raw.length){console.warn("vquip authenticated empty body",parsed.media_type);return json(400,{error:"empty_body"});}
+  const envelope=parsed.batch?{format:parsed.format,media_type:parsed.media_type,event_count:parsed.batch.length,events:parsed.batch.map(v=>({event_type:recognizedType(v),...shape(v)}))}:data?{...shape(data),format:parsed.format,media_type:parsed.media_type}:{format:parsed.format,media_type:parsed.media_type,reason:parsed.reason,known_markers:parsed.markers??[],observed_event_names:parsed.observed_events??[]};
   // No raw payloads, names, contact details, signatures, identifiers, document contents or payment amounts are stored.
   const result=await fetch(url+"/rest/v1/mc_vquip_event_receipts?on_conflict=payload_sha256",{
    method:"POST",headers:{...headers,Prefer:"resolution=ignore-duplicates,return=minimal"},
-   body:JSON.stringify({payload_sha256:await digest(raw),body_bytes:raw.length,event_type:eventType,envelope_shape:shape(data),
-   is_synthetic:data.test==="mco-receiver-smoke-test"})
+   body:JSON.stringify({payload_sha256:await digest(raw),body_bytes:raw.length,event_type:eventType,envelope_shape:envelope,
+   is_synthetic:parsed.batch?parsed.batch.every(v=>v.test==="mco-receiver-smoke-test"):data?.test==="mco-receiver-smoke-test"})
   });
   if(!result.ok)return json(503,{error:"receipt_write_failed"});
+  if(!data&&!parsed.batch){console.warn("vquip authenticated envelope not parsed",JSON.stringify(envelope));return json(400,{error:"unsupported_envelope",diagnostic_recorded:true});}
   return json(202,{accepted:true,diagnostic_only:true});
  }catch{return json(503,{error:"receiver_unavailable"});}
 });
