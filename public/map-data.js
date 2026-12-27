@@ -1,7 +1,7 @@
 import { units } from './catalog.js';
 const cdn = 'https://irp.cdn-website.com/4a0d8e13/dms3rep/multi/opt/';
 const original = 'https://www.millcreekoutfitters.com';
-export const mapArtwork = cdn + 'Mill%2BCreek%2BOutfitters%2B%28Campground%2BMap%29%2BMarch%2B2026-2-1920w.jpg';
+export const mapArtwork = '/media/campground-map.webp';
 const full = { photo: cdn+'FHUsite-2-1920w.jpg', caption:'Full hookup site example', url:original+'/camping/full-hookup-rv-sites' };
 const overview = cdn+'9cd0fec9d3d6f999ac0ffb4487dcacf3%2B%281%29-1920w.jpg';
 const water = { photo:cdn+'ddfc06e538f5493a2f6cf0bca15e1cf6--281-29--281-29-1920w.png', caption:'Water and electric site examples',url:original+'/camping/water-and-electric-rv-tent-sites' };
@@ -44,3 +44,8 @@ export const areaRegions=Object.freeze([
 export const regions=Object.freeze([...unitRegions,...areaRegions]);
 export const regionStatus=(region,availability)=>region.kind==='area'?'facility':typeof availability?.[region.key]==='boolean'?(availability[region.key]?'available':'unavailable'):'unknown';
 export function regionLink(key,start,end){const p=new URLSearchParams({unit:key});if(start&&end){p.set('start',start);p.set('end',end);}return '/?'+p+'#stay';}
+export function spotLink(key,start,end) {
+  const p=new URLSearchParams({unit:key});
+  if(start&&end){p.set('start',start);p.set('end',end);}
+  return '/spot.html?'+p;
+}

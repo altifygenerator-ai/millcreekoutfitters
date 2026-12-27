@@ -1,5 +1,5 @@
 import { units, tours, validateDates } from './catalog.js';
-import { mapArtwork, regions, regionStatus, regionLink } from './map-data.js';
+import { mapArtwork, regions, regionStatus, regionLink, spotLink } from './map-data.js';
 const detail = document.querySelector('#unit-detail'),
   status = document.querySelector('#date-status'),
   form = document.querySelector('#dates');
@@ -33,7 +33,7 @@ const hover = document.querySelector('#map-hover');
 let hovering = null;
 function currentDates(){
   const start=form.elements.start.value,end=form.elements.end.value;
-  return validateDates(start,end)?[start,end]:[];
+  return validateDates(start,end)&&start>=today()?[start,end]:[];
 }
 function fillCard(parent,region,interactive=false){
   parent.replaceChildren();
@@ -42,12 +42,12 @@ function fillCard(parent,region,interactive=false){
   img.addEventListener('error',()=>{img.hidden=true;});
   const body=document.createElement('div');
   const title=document.createElement('strong'); title.textContent=region.label+(region.type?' — '+region.type:'');
-  const description=document.createElement('p'); description.textContent=region.detail+(region.kind==='area'?'':' · Wi-Fi · Picnic table · Fire ring');
+  const description=document.createElement('p'); description.textContent=region.detail+(region.kind==='area'?'':' · Picnic table · Fire ring');
   const state=document.createElement('p'); state.className='map-state '+regionStatus(region,availability); state.textContent=unitStatus(region.key);
   const caption=document.createElement('small'); caption.textContent=region.caption;
   body.append(title,description,state,caption);
   if(interactive){
-    const a=document.createElement('a'); a.href=region.url; a.textContent=region.kind==='area'?'More information ↗':'View accommodation details ↗';
+    const a=document.createElement('a'); a.href=spotLink(region.key,...currentDates()); a.textContent=region.kind==='area'?'More information':'View accommodation details';
     body.append(document.createElement('br'),a);
     if(region.kind!=='area'){
       const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent='Check / book in Peek ↗';body.append(document.createElement('br'),book);

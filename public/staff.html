@@ -60,8 +60,42 @@
           </thead>
           <tbody id="events"></tbody>
         </table>
-        <p>Confirmed reservations only. Check insurance and waivers before releasing a vehicle.</p>
-        <details>
+        <p>Confirmed allocations in the new system only. Peek reservations are not included until reconciled. Check insurance and waivers before releasing a vehicle.</p>
+        <details id="migration-panel">
+          <summary>Peek migration review</summary>
+          <p>Review the imported reservations and rate list before moving to the new booking system. Nothing here changes a live reservation.</p>
+          <button id="migration-load" type="button">Load import review</button>
+          <p id="migration-message" role="status"></p>
+          <div id="migration-content" hidden>
+            <div id="migration-sources" class="import-sources"></div>
+            <h2>Resource reconciliation</h2>
+            <p>Peak simultaneous demand from the captured reservation intervals, compared with the original map count. No current availability is implied.</p>
+            <div class="import-table">
+              <table id="migration-pools"><thead><tr><th>Category</th><th>Map units</th><th>Upcoming records</th><th>Snapshot peak</th><th>Review</th></tr></thead><tbody></tbody></table>
+            </div>
+            <h2>Captured reservations</h2>
+            <div class="filters import-filters">
+              <label>Period<select id="migration-period"><option value="upcoming">Upcoming / not ended</option><option value="all">Entire snapshot</option></select></label>
+              <label>Category<select id="migration-group"><option value="">All categories</option></select></label>
+              <label>Find reference or product<input id="migration-find" type="search" /></label>
+            </div>
+            <p id="migration-res-count" role="status"></p>
+            <div class="import-table">
+              <table id="migration-res"><thead><tr><th>Reference</th><th>Product</th><th>Starts (CT)</th><th>Ends (CT)</th><th>Qty</th><th>Review</th></tr></thead><tbody></tbody></table>
+            </div>
+            <h2>Captured pricing</h2>
+            <p>Original duration/option entries only. Deposit amounts are not necessarily checkout charges; review fees, seasons, taxes and policy before publishing.</p>
+            <div class="filters import-filters">
+              <label>Search product, duration or option<input id="migration-rate-find" type="search" /></label>
+              <label>Filter<select id="migration-rate-filter"><option value="all">All price rows</option><option value="review">Rows needing review</option></select></label>
+            </div>
+            <p id="migration-rate-count" role="status"></p>
+            <div class="import-table">
+              <table id="migration-rates"><thead><tr><th>Product</th><th>Duration</th><th>Option</th><th>Price</th><th>Deposit as captured</th><th>Review</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </details>
+        <details id="totals-panel">
           <summary>Reservation and store totals</summary>
           <div id="counts"></div>
         </details>

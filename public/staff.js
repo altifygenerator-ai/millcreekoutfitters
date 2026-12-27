@@ -1,3 +1,4 @@
+import { setMigrationSession, resetMigrationReview } from './migration-review.js';
 const login = document.querySelector('#login'),
   status = document.querySelector('#status'),
   overview = document.querySelector('#overview'),
@@ -19,6 +20,7 @@ function reset() {
   login.hidden = false;
   counts.replaceChildren();
   clearSchedule();
+  resetMigrationReview();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -97,6 +99,7 @@ login.addEventListener('submit', async (e) => {
       counts.append(article);
     }
     showSchedule(info.schedule);
+    setMigrationSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;
@@ -131,7 +134,7 @@ function clearSchedule() {
   search.value = '';
   message.textContent = '';
   updated.textContent = '';
-  document.querySelector('details').open = false;
+  document.querySelector('#totals-panel').open = false;
 }
 function showSchedule(schedule) {
   clearSchedule();
