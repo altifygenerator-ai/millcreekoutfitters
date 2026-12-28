@@ -40,3 +40,15 @@ Both pages passed local browser checks at 320, 390, 768, 1024 and 1440px,
 including visible navigation, one h1, loaded hero/logo and no horizontal
 overflow or uncaught page errors. This is local preview evidence, not
 a deployed route check.
+
+### Blog and event review
+The original blog index and three article URLs are restored with the original
+April 29, 2026 publication date, practical topic structure, original property
+photography and links to each other. Generalized helmet-law and age claims,
+unverified safety credentials, and overconfident technical advice were not
+carried forward; current requirements must be confirmed with the outfitter.
+The events page retains the original published April 10, 2027 trail cleanup
+(9 AM, details to come, RSVPs preferred), annual July 4th weekend celebration
+(no invented exact date/time), past event types and pavilion/contact details.
+No registration form, customer messages or additional events were created.
+The legal routes remain held for owner review.
