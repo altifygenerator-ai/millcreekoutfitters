@@ -42,7 +42,7 @@ function fillCard(parent,region,interactive=false){
   img.addEventListener('error',()=>{img.hidden=true;});
   const body=document.createElement('div');
   const title=document.createElement('strong'); title.textContent=region.label+(region.type?' — '+region.type:'');
-  const description=document.createElement('p'); description.textContent=region.detail+(region.kind==='area'?'':' · Picnic table · Fire ring');
+  const description=document.createElement('p'); description.textContent=region.detail+(region.kind==='area'?'':(region.kind==='cabin'?' · Picnic table · Fire ring · Bring bedding and towels':' · Picnic table · Fire ring'));
   const state=document.createElement('p'); state.className='map-state '+regionStatus(region,availability); state.textContent=unitStatus(region.key);
   const caption=document.createElement('small'); caption.textContent=region.caption;
   body.append(title,description,state,caption);
@@ -50,7 +50,7 @@ function fillCard(parent,region,interactive=false){
     const a=document.createElement('a'); a.href=spotLink(region.key,...currentDates()); a.textContent=region.kind==='area'?'More information':'View accommodation details';
     body.append(document.createElement('br'),a);
     if(region.kind!=='area'){
-      const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent='Check / book in Peek ↗';body.append(document.createElement('br'),book);
+      const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent='Check Availability in Peek';body.append(document.createElement('br'),book);
     }
   }
   parent.append(img,body);
@@ -128,13 +128,13 @@ const routes = [
   [
     'creek',
     'activity/blue-loop-scenic-tour',
-    'Take a shorter loop past waterfalls and overlooks. A good first ride for families.',
+    'A scenic ride through the north end of the trail system, including 3-2-1 Falls, 30-Foot Falls, and Flat Rock overlook.',
   ],
-  ['frog', 'activity/frog-bayou-falls-tour', 'Follow the forest trails to Frog Bayou Falls.'],
+  ['frog', 'activity/frog-bayou-falls-tour', 'Ride to Frog Bayou Falls, with creek crossings and scenic stops along the forest trails.'],
   [
     'mountain',
     'activity/60-foot-mountain-fork-creek-falls-tour',
-    'Allow five hours for both 60 Foot Falls and Mountain Fork Creek Falls.',
+    'About five hours with stops at 60 Foot Falls, Mountain Fork Creek Falls and Hanging Rock overlook.',
   ],
   [
     'oark',
@@ -144,7 +144,7 @@ const routes = [
   [
     'overlook',
     'bigfoot-tracks-and-ozark-heritage-tour',
-    'Set aside a full day for the long route through the Ozarks and its historic stops.',
+    'About seven to eight hours from Oark General Store, or twelve hours when renting and starting from Mill Creek. Waterfalls depend on recent rain.',
   ],
 ];
 const list = document.querySelector('#tour-list');
@@ -158,10 +158,11 @@ tours.forEach((tour, i) => {
     for (const item of list.children) item.setAttribute('aria-pressed', String(item === b));
     const [photo, path, summary] = routes[i];
     document.querySelector('#ride-photo').src = '/media/' + photo + '.webp';
+    document.querySelector('#ride-photo').alt = tour.name + ' route photo';
     document.querySelector('#description').textContent = summary;
     const link = document.querySelector('#route');
-    link.href = 'https://www.millcreekoutfitters.com/' + path;
-    link.textContent = tour.name + ' details ↗';
+    link.href = '/' + path;
+    link.textContent = tour.name + ' details';
   };
   list.append(b);
 });
