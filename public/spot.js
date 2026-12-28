@@ -15,7 +15,7 @@ else {
   photo.alt=region.caption;photo.src=region.photo;
   photo.onerror=()=>{photo.hidden=true;get('spot-caption').textContent='Photo unavailable.';};
   get('spot-caption').textContent=region.caption;
-  get('original-details').href=region.url;
+  get('original-details').href=region.page;
   const form=get('spot-dates'), status=get('spot-status');
   const dateValues=()=> {
     const start=form.elements.start.value,end=form.elements.end.value;
@@ -36,6 +36,7 @@ else {
     get('facility-info').hidden=false;get('ride-book').hidden=region.key!=='rentals';
   } else{
     get('spot-reservation').hidden=false;get('spot-amenities').hidden=false;
+    if(region.kind==='cabin'){ const item=document.createElement('li');item.textContent='Bring your own bedding and towels';get('spot-amenities').append(item); }
     let version=0;
     form.addEventListener('input',()=>{
       version++; status.textContent='Select your dates to check availability.';status.className='';syncLinks();

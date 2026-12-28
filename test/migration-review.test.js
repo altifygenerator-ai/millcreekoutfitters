@@ -102,9 +102,20 @@ test('authenticated manager receives only sanitized review; employee is denied',
     assert.ok(u.pathname.endsWith('/mc_import_records'));
     assert.equal(u.searchParams.get('provider'),'eq.peek');
     const k=u.searchParams.get('entity_kind');
-    if(k==='eq.booking')assert.equal(u.searchParams.get('payload->>record_subtype'),'eq.order_reconciliation_snapshot');
+    const subtype=u.searchParams.get('payload->>record_subtype');
+    if(k==='eq.booking'&&subtype==='eq.historical_booking_export'){
+      assert.equal(u.searchParams.get('payload->raw->>"Booking ID"'),'in.(sample)');
+      assert.ok(!u.searchParams.get('select').split(',').includes('payload'));
+      return Response.json([{provider:'peek',entity_kind:'booking',state:'staged',external_id:'synthetic-history',
+        snapshot_date:snapshot,record_subtype:'historical_booking_export',source_file:'customer-orders.csv',
+        booking_ref:'sample',status:'',payment_status:'Paid'}],{headers:{'content-range':'0-0/1'}});
+    }
+    if(k==='eq.booking')assert.equal(subtype,'eq.order_reconciliation_snapshot');
     const rows=k==='eq.booking'?[b('sample')]:k==='eq.resource'?mapRows():[rate()];
-    return Response.json(rows,{headers:{'content-range':'0-'+(rows.length-1)+'/'+rows.length}});
+    const entity=k.slice(3),file=entity==='booking'?'future-orders.csv':entity==='resource'?'map-units.csv':'live-price-matrix.csv';
+    const projected=rows.map((r,i)=>({...r,provider:'peek',entity_kind:entity,external_id:entity+'-fixture-'+i,
+      payload:{...r.payload,source_file:file,...(subtype?{record_subtype:'order_reconciliation_snapshot'}:{})}}));
+    return Response.json(projected,{headers:{'content-range':'0-'+(projected.length-1)+'/'+projected.length}});
   });
   try {
     let res=response();await handler({method:'GET',headers:{authorization:'Bearer synthetic-token'}},res);
@@ -112,6 +123,9 @@ test('authenticated manager receives only sanitized review; employee is denied',
     role='manager';
     res=response();await handler({method:'GET',headers:{authorization:'Bearer synthetic-token'}},res);
     assert.equal(res.code,200);assert.equal(res.body.inventory.matched,20);
+    assert.equal(res.body.preflight.historyLookup.status,'queried');
+    assert.equal(res.body.preflight.bookings.historicalMatches.exact,1);
+    assert.equal(res.body.preflight.publicAvailabilityAllowed,false);
     assert.ok(!JSON.stringify(res.body).includes('synthetic@example.invalid'));
     assert.equal(res.headers['Cache-Control'],'no-store');
   }finally{process.env=old;}
