@@ -864,3 +864,20 @@ summary {
  .heritage-preview .guest-gallery { gap:14px; }
  .heritage-preview .guest-gallery figcaption { font-size:13px; }
 }
+
+/* Keep the real photo and the exact numbered map position visually distinct. */
+.map-hover > .map-card-visuals {padding:0;}
+.map-card-visuals {display:grid;gap:6px;}
+.map-card-visuals figure {margin:0;min-width:0;}
+.map-card-visuals figcaption {font-size:11px;line-height:1.2;padding:4px 6px;color:#4a5148;text-align:center;}
+.unit-location {display:block;width:100%;aspect-ratio:256/170;background:#213d34;border-radius:4px;}
+.unit-location-outline {fill:#ffbd4e60;stroke:#ffd16f;stroke-width:3;vector-effect:non-scaling-stroke;}
+.map-hover .map-card-visuals.with-location {grid-template-columns:1fr 1fr;gap:3px;}
+.map-hover .map-card-visuals.with-location img,.map-hover .map-card-visuals.with-location svg {height:auto;aspect-ratio:256/170;object-fit:cover;border-radius:0;}
+.detail .map-card-visuals img {width:100%;aspect-ratio:4/3;}
+.detail .map-card-visuals .unit-location {aspect-ratio:256/170;}
+#spot-location {margin-top:24px;}
+#spot-location h2 {font-size:clamp(21px,3vw,28px);margin:0 0 10px;}
+#spot-location .unit-location {max-width:440px;}
+#spot-location p {font-size:14px;}
+@media(max-width:620px){.detail .map-card-visuals.with-location{grid-template-columns:1fr 1fr;align-items:start;}.detail .map-card-visuals.with-location img{aspect-ratio:256/170;}}

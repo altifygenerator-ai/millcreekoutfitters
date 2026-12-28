@@ -2,12 +2,12 @@ import { units } from './catalog.js';
 const local = '/media/';
 const original = 'https://www.millcreekoutfitters.com';
 export const mapArtwork = '/media/campground-map.webp';
-const full = { photo: local+'full-hookup-example.webp', page:'/camping/full-hookup-rv-sites', caption:'Full hookup site example', url:original+'/camping/full-hookup-rv-sites' };
+const full = { photo: local+'full-hookup-example.webp', page:'/camping/full-hookup-rv-sites', caption:'Example of a full hookup site', url:original+'/camping/full-hookup-rv-sites' };
 const overview = local+'campground-overview.webp';
-const water = { photo:local+'water-electric-example.webp',page:'/camping/water-and-electric-rv-tent-sites', caption:'Water and electric site examples',url:original+'/camping/water-and-electric-rv-tent-sites' };
-const bunk = {photo:local+'bunk-cabin-example.webp',page:'/lodging/bunk-cabins',caption:'Bunk cabin example',url:original+'/lodging/bunk-cabins'};
-const rustic = {photo:local+'rustic-cabin-example.webp',page:'/lodging/rustic-cabins',caption:'Rustic cabin example',url:original+'/lodging/rustic-cabins'};
-const deluxe = {photo:local+'deluxe-double-queen-example.webp',page:'/cabins',caption:'Deluxe double-queen category example; ask about the exact bed layout for Cabin E or F',url:original+'/cabins'};
+const water = { photo:local+'water-electric-example.webp',page:'/camping/water-and-electric-rv-tent-sites', caption:'Example of the water and electric sites',url:original+'/camping/water-and-electric-rv-tent-sites' };
+const bunk = {photo:local+'bunk-cabin-example.webp',page:'/lodging/bunk-cabins',caption:'Bunk cabin interior example (A or B)',url:original+'/lodging/bunk-cabins'};
+const rustic = {photo:local+'rustic-cabin-example.webp',page:'/lodging/rustic-cabins',caption:'Rustic cabin interior example (C or D)',url:original+'/lodging/rustic-cabins'};
+const deluxe = {photo:local+'cabin-row.webp',page:'/cabins',caption:'Cabins at Mill Creek; view both deluxe layouts on the cabins page',url:original+'/cabins'};
 export function unitMedia(unit){ return unit.kind==='rv'?(unit.type==='Full hookup'?full:water):unit.type==='Bunk'?bunk:unit.type==='Rustic'?rustic:deluxe; }
 // Coordinates are in the original 1536 × 768 artwork, not geographical coordinates.
 const rvShapes = {
@@ -29,6 +29,15 @@ const rvShapes = {
 const cabinShape=(x)=>'M '+(x-25)+' 123 L '+(x-2)+' 109 L '+(x+19)+' 118 L '+(x+25)+' 178 L '+(x+26)+' 205 L '+(x-25)+' 205 Z';
 export const unitRegions=Object.freeze(units.map(u=>({...u,...unitMedia(u),shape:u.kind==='rv'?rvShapes[Number(u.key.slice(3))]:cabinShape({a:978,b:923,c:868,d:813,e:758,f:703}[u.key.at(-1)])})));
 const area=(key,label,detail,shape,url=original+'/about-the-property',photo=overview,caption='Campground overview')=>({key,label,detail,shape,url,page:new URL(url).pathname,photo,caption,kind:'area'});
+// Each accommodation gets its exact locator from the same original map path.
+export function unitLocator(region){
+  if(!region || region.kind==='area' || !unitRegions.some(u=>u.key===region.key && u.shape===region.shape))return null;
+  const numbers=region.shape.match(/\d+(?:\.\d+)?/g).map(Number);
+  const xs=numbers.filter((_,i)=>i%2===0),ys=numbers.filter((_,i)=>i%2===1);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const w=256,h=170;
+  return {viewBox:[Math.max(0,Math.min(1536-w,cx-w/2)),Math.max(0,Math.min(768-h,cy-h/2)),w,h].join(' '),shape:region.shape};
+}
 export const areaRegions=Object.freeze([
  area('shower','Shower house','Shared bathhouse for campground guests.','M 1068 78 H 1140 V 135 H 1068 Z',original+'/about-the-property',local+'bathhouse-example.webp','Mill Creek bathhouse'),
  area('dump','Dump station','Dump access for RV guests.','M 1040 151 H 1159 V 192 H 1040 Z'),

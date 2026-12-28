@@ -1,5 +1,6 @@
 import { regions, regionLink, spotLink } from './map-data.js';
 import { validateDates } from './catalog.js';
+import { createUnitLocator } from './map-locator.js';
 const get = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const region = regions.find(r=>r.key===params.get('unit'));
@@ -15,6 +16,15 @@ else {
   photo.alt=region.caption;photo.src=region.photo;
   photo.onerror=()=>{photo.hidden=true;get('spot-caption').textContent='Photo unavailable.';};
   get('spot-caption').textContent=region.caption;
+  const locator=createUnitLocator(region);
+  if(locator){
+    const panel=get('spot-location');
+    const h=document.createElement('h2');h.textContent=region.label+' on the map';
+    panel.append(h,locator);
+    const note=document.createElement('p');note.className='muted';
+    note.textContent='The highlighted location is your selected spot. The photo above shows the accommodation type or campground, rather than a confirmed individual-unit photo.';
+    panel.append(note);panel.hidden=false;
+  }
   get('original-details').href=region.page;
   const form=get('spot-dates'), status=get('spot-status');
   const dateValues=()=> {
