@@ -1,3 +1,4 @@
+import { preflightNotes } from './migration-preflight-view.js';
 // Owner/manager review UI. No private data is written to local storage.
 const byId = id => document.getElementById(id);
 const panel = byId('migration-panel'), loadButton = byId('migration-load'),
@@ -48,6 +49,7 @@ function draw() {
     ': '+(batch.snapshotDate || batch.batchIssue || 'Unknown source date'));
   note(data.inventory.matched+' of '+data.inventory.expected+' map identifiers matched the captured inventory; '+
     (data.inventory.complete?'map baseline complete.':'map baseline needs review.'));
+  for (const text of preflightNotes(data.preflight)) note(text);
   const pools = tbody('migration-pools'); pools.replaceChildren();
   group.replaceChildren(new Option('All categories',''));
   for (const p of data.pools) {
