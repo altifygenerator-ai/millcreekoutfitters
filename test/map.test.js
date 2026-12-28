@@ -25,3 +25,21 @@ test('availability is strict and facility status independent',()=>{
 test('deep links carry selected dates',()=>assert.equal(regionLink('rv-1','2027-01-01','2027-01-03'),'/?unit=rv-1&start=2027-01-01&end=2027-01-03#stay'));
 
 test('dedicated spot page carries the map selection and arrival/departure dates',()=>assert.equal(spotLink('rv-1','2027-01-01','2027-01-03'),'/spot.html?unit=rv-1&start=2027-01-01&end=2027-01-03'));
+
+test('each accommodation locator highlights only its exact original map path',async()=>{
+ const {unitLocator}=await import('../public/map-data.js');
+ const all=unitRegions.map(unitLocator);
+ assert.equal(new Set(all.map(x=>x.viewBox)).size,20);
+ for(let i=0;i<all.length;i++){
+  const l=all[i];assert.equal(l.shape,unitRegions[i].shape);
+  const [x,y,w,h]=l.viewBox.split(' ').map(Number);
+  assert.ok(x>=0&&y>=0&&x+w<=1536&&y+h<=768);
+  const n=l.shape.match(/\d+(?:\.\d+)?/g).map(Number);
+  assert.ok(n.filter((_,j)=>j%2===0).every(v=>v>=x&&v<=x+w));
+  assert.ok(n.filter((_,j)=>j%2===1).every(v=>v>=y&&v<=y+h));
+ }
+ for(const r of areaRegions)assert.equal(unitLocator(r),null);
+ for(const r of unitRegions)assert.match(r.caption,/example|Cabins at Mill Creek/i);
+ assert.equal(unitRegions.find(r=>r.key==='cabin-e').photo,'/media/cabin-row.webp');
+ assert.equal(unitRegions.find(r=>r.key==='cabin-f').photo,'/media/cabin-row.webp');
+});
