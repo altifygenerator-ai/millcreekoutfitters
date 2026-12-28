@@ -118,6 +118,24 @@
             </div>
           </div>
         </details>
+        <details id="content-panel">
+          <summary>Website copy drafts</summary>
+          <p>Edit the heading and opening paragraph. Save for review only; the guest site stays unchanged.</p>
+          <label>Page <select id="content-page"></select></label>
+          <button id="content-load" type="button" disabled>Load draft</button>
+          <p id="content-status" role="status"></p>
+          <div id="content-editor" hidden>
+            <h3>Current site copy</h3>
+            <p id="content-baseline-headline"></p><p id="content-baseline-intro"></p>
+            <form id="content-form">
+              <label>Headline <input name="headline" required maxlength="180"></label>
+              <label>Opening paragraph <textarea name="intro" required maxlength="1200" rows="5"></textarea></label>
+              <h3>Draft preview (text only)</h3>
+              <h4 id="content-preview-heading"></h4><p id="content-preview-intro"></p>
+              <button type="submit" id="content-save" disabled>Save draft for review</button>
+            </form>
+          </div>
+        </details>
         <details id="totals-panel">
           <summary>Reservation and store totals</summary>
           <div id="counts"></div>

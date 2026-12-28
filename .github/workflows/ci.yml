@@ -17,3 +17,4 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
           test -n "$CHROME_PATH"
           node scripts/staff-calendar-browser.mjs
+          node scripts/content-draft-browser.mjs

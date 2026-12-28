@@ -881,3 +881,8 @@ summary {
 #spot-location .unit-location {max-width:440px;}
 #spot-location p {font-size:14px;}
 @media(max-width:620px){.detail .map-card-visuals.with-location{grid-template-columns:1fr 1fr;align-items:start;}.detail .map-card-visuals.with-location img{aspect-ratio:256/170;}}
+
+/* Private copy editor; no guest-side layout or text changes. */
+.office #content-panel label{display:block;margin:.75rem 0}
+.office #content-editor input,.office #content-editor textarea{display:block;width:100%;max-width:52rem;box-sizing:border-box;font:inherit;padding:.65rem}
+.office #content-preview-heading,.office #content-preview-intro{white-space:pre-wrap;overflow-wrap:anywhere}
