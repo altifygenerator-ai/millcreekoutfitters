@@ -1,5 +1,6 @@
 import { units, tours, validateDates } from './catalog.js';
 import { mapArtwork, regions, regionStatus, regionLink, spotLink } from './map-data.js';
+import { createUnitLocator } from './map-locator.js';
 const detail = document.querySelector('#unit-detail'),
   status = document.querySelector('#date-status'),
   form = document.querySelector('#dates');
@@ -53,7 +54,19 @@ function fillCard(parent,region,interactive=false){
       const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent='Check Availability in Peek';body.append(document.createElement('br'),book);
     }
   }
-  parent.append(img,body);
+  const visuals=document.createElement('div');visuals.className='map-card-visuals';
+  const picture=document.createElement('figure');picture.append(img);
+  if(region.kind!=='area'){
+    const note=document.createElement('figcaption');note.textContent='Photo example';picture.append(note);
+  }
+  visuals.append(picture);
+  const locator=createUnitLocator(region);
+  if(locator){
+    const location=document.createElement('figure');location.append(locator);
+    const label=document.createElement('figcaption');label.textContent=region.label+' on map';location.append(label);
+    visuals.append(location);visuals.classList.add('with-location');
+  }
+  parent.append(visuals,body);
 }
 function hideHover(){hovering=null;hover.hidden=true;}
 function showHover(region,anchor){

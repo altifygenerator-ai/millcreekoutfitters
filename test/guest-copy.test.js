@@ -59,7 +59,7 @@ test('map detail links and original-category example images are local and verifi
     assert.ok(fs.existsSync(new URL(region.photo.slice(1),publicDir)),region.key);
     assert.ok(region.page.startsWith('/'),region.key);
     assert.ok(fs.existsSync(new URL(region.page.slice(1)+'/index.html',publicDir)),region.key);
-    if(['cabin-e','cabin-f'].includes(region.key))assert.match(region.caption,/category example.*exact bed layout/i);
+    if(['cabin-e','cabin-f'].includes(region.key))assert.match(region.caption,/Cabins at Mill Creek.*both deluxe layouts/i);
   }
   const original=fs.readFileSync(new URL('media/campground-map.webp',publicDir));
   assert.equal(createHash('sha256').update(original).digest('hex'),'b8791bb48faa497060306ec5c07b57f05c99091d2a456e6fad392d09fbf82c8d');
