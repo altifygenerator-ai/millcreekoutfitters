@@ -20,7 +20,7 @@
       <section class="signin">
         <form id="login" method="post" action="/api/session">
           <h1>Staff sign-in</h1>
-          <p>Read-only preview for owners and managers.</p>
+          <p>Front desk access for owners and managers. Reservation changes are available only after activation.</p>
           <label>Email<input type="email" name="email" required autocomplete="username" /></label
           ><label
             >Password<input type="password" name="password" required autocomplete="current-password"
@@ -79,6 +79,9 @@
               <table id="calendar-table"><thead><tr></tr></thead><tbody></tbody></table>
             </div>
             <p id="calendar-detail" role="status"></p>
+            <button id="calendar-arrive" type="button" hidden>Record lodging check-in</button>
+            <button id="calendar-complete" type="button" hidden>Complete lodging reservation</button>
+            <p id="calendar-arrival-status" role="status"></p>
           </div>
         </details>
         <details id="migration-panel">
