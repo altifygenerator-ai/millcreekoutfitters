@@ -1,6 +1,6 @@
 # Peek migration preflight (offline review only)
 
-This candidate complements the existing staff migration review. It is not wired into the public or staff API, is not a SQL migration, and cannot post operational rows. No production data or business-sensitive figures belong in the repository.
+This candidate complements the existing owner/manager-only staff migration review. The pure module is separate from the transport: the existing authenticated read-only review endpoint also presents its aggregate findings. It is not a public endpoint, SQL migration or operational writer. No production data or business-sensitive figures belong in the repository.
 
 `makePeekMigrationPreflight(input, now)` in `lib/peek-migration-preflight.js` accepts the existing staged Peek record envelopes for four source classes:
 
@@ -9,7 +9,7 @@ This candidate complements the existing staff migration review. It is not wired 
 - `historicalRows`: only the `historical_booking_export` records from `customer-orders.csv`; these are historical context, not current booking or payment truth.
 - `rateRows`: option/duration records from `live-price-matrix.csv`.
 
-The caller supplies those records securely; the module never reads a database, file, network, or provider. The result exposes no raw guest data, booking/order identifiers, waiver references, or private source values.
+The caller supplies those records securely; the pure module never reads a database, file, network, or provider. The preflight result exposes no raw guest data, booking/order identifiers, waiver references, or private source values. The existing authorized reviewer can still see the captured detail rows as before. In the staff API, the historical reference comparison requests only the booking ID and status/payment labels for the bounded set of captured reconciliation references, using a JSON path projection and exact-count validation. The lookup is a subset, not a complete historical export; failed or partial lookups are displayed as unavailable rather than absence. No historical raw payload, guest details, or new identifiers are returned to the browser. The existing staff gate and no-store/authenticated manager/owner checks remain unchanged. No provider activation or database write is added.
 
 For source freshness, supply independent extraction metadata for each of `resources`, `bookings`, `history`, and `rates` in `sourceManifest`:
 ```js
@@ -24,7 +24,7 @@ For source freshness, supply independent extraction metadata for each of `resour
     snapshotDate: '2031-01-03', capturedAt: '2031-01-03T18:00:00Z' }
 }
 ```
-Those values are synthetic examples only. Independently establish the actual provider snapshot date in Arkansas time and the complete expected row count before forwarding metadata. Ingest timestamps in `mc_import_records.received_at` are not provider capture times. Source capture must be no more than six hours old, not future-dated, in an exact UTC timestamp, and match the batch snapshot date. Mixed, incomplete, mismatched or unconfirmed snapshots cannot claim current availability. Even all four current reports do not establish an atomic source snapshot or migration authorization.
+Those values are synthetic examples only. Independently establish the actual provider snapshot date in Arkansas time and the complete expected row count before forwarding metadata. Ingest timestamps in `mc_import_records.received_at` are not provider capture times. Source capture must be no more than six hours old, not future-dated, in an exact UTC timestamp, and match the batch snapshot date. Mixed, incomplete, mismatched or unconfirmed snapshots cannot claim current availability. Even all four current reports do not establish an atomic source snapshot or migration authorization. The staff API supplies no guessed source manifest, so this review remains stale or capture-unverified until independent current provider exports are actually established.
 
 ## What can be deterministically prepared
 
