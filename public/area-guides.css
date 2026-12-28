@@ -1,0 +1,38 @@
+/* Standalone visitor guides; reuse the project's guest typography and brand tokens. */
+.area-guide .area-header{background:#132923;color:#fff}
+.area-guide .area-nav{display:flex;align-items:center;gap:20px;padding-block:12px}
+.area-guide .area-brand{flex:none;display:block}
+.area-guide .area-brand img{display:block;width:78px;height:auto}
+.area-guide .area-nav nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center;flex:1}
+.area-guide .area-nav nav a,.area-guide .area-phone{color:#fff;font-weight:700;font-size:.94rem;text-decoration:none}
+.area-guide .area-nav nav a[aria-current=page]{color:#ffbd4e;text-decoration:underline;text-underline-offset:4px}
+.area-guide .area-nav .button{flex:none;white-space:nowrap}
+.area-guide .area-hero{position:relative;isolation:isolate;min-height:440px;display:flex;align-items:flex-end;color:white;background:#132923;overflow:hidden}
+.area-guide .area-hero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 48%}
+.area-guide .area-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(16,30,25,.9),rgba(16,30,25,.07) 80%)}
+.area-guide .area-hero-copy{width:min(1160px,100% - 40px);margin:0 auto;padding:90px 0 40px;position:relative}
+.area-guide .area-hero h1{font-size:clamp(2.2rem,5.1vw,4.5rem);line-height:.98;max-width:900px;margin:0 0 14px}
+.area-guide .area-hero p:not(.kicker){font-size:clamp(1rem,2vw,1.3rem);max-width:630px;margin:0;color:white}
+.area-guide .area-hero .kicker{color:#ffbd4e}
+.area-guide .area-feature{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,6vw,74px);padding-block:55px}
+.area-guide .area-feature img{width:100%;height:390px;object-fit:cover}
+.area-guide .area-feature h2,.area-guide .area-intro h2,.area-guide .area-directory h2,.area-guide .area-end h2{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.05;margin:0 0 14px}
+.area-guide .area-feature p,.area-guide .area-intro p,.area-guide .area-directory p,.area-guide .area-end p{line-height:1.6}
+.area-guide .area-feature a:not(.button),.area-guide .area-end a:not(.button){display:inline-block;margin:10px 0 0 14px}
+.area-guide .area-directory{padding-block:15px 55px}
+.area-guide .area-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.area-guide .area-grid article{border-top:1px solid #d0c7b3;padding:20px 0}
+.area-guide .area-grid h3,.area-guide .area-trails h3{font-size:1.45rem;margin:0 0 7px;line-height:1.15}
+.area-guide .area-grid p,.area-guide .area-trails p{margin:0 0 8px}
+.area-guide .area-note{font-size:.92rem;color:#52584f;border-top:1px solid #d0c7b3;padding-top:15px}
+.area-guide .area-intro{padding-block:50px 12px;max-width:860px}
+.area-guide .area-trails div{border-top:1px solid #d0c7b3;padding:10px 0}
+.area-guide .area-trails p{font-size:.95rem}
+.area-guide .area-end{background:#efe7d3;padding:40px 0;margin-top:35px}
+.area-guide .area-footer{background:#132923;color:#fff;padding-block:34px}
+.area-guide .area-footer .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}
+.area-guide .area-footer a{color:#fff}
+.area-guide .area-footer h2{font-size:1.8rem}
+.area-guide a:focus-visible{outline:3px solid #ffbd4e;outline-offset:4px}
+@media(max-width:900px){.area-guide .area-nav{flex-wrap:wrap;gap:12px}.area-guide .area-nav nav{position:static;top:auto;left:auto;width:auto;order:3;flex-basis:100%;padding:9px 0 0;background:transparent;border-top:1px solid #ffffff36}.area-guide .area-nav nav a{padding:4px 0}.area-guide .area-phone{margin-left:auto}.area-guide .area-hero{min-height:355px}.area-guide .area-feature{grid-template-columns:1fr;padding-block:35px}.area-guide .area-feature img{height:min(360px,68vw)}.area-guide .area-grid{gap:0 23px}}
+@media(max-width:520px){.area-guide .area-nav{gap:8px}.area-guide .area-brand img{width:60px}.area-guide .area-nav nav{gap:10px 16px}.area-guide .area-nav nav a{font-size:.87rem}.area-guide .area-phone{font-size:.82rem}.area-guide .area-nav .button{font-size:.85rem;padding:.65rem .8rem}.area-guide .area-grid,.area-guide .area-footer .wrap{grid-template-columns:1fr}.area-guide .area-hero-copy{padding:48px 0 30px}.area-guide .area-hero{min-height:350px}.area-guide .area-directory{padding-bottom:30px}.area-guide .area-feature a:not(.button),.area-guide .area-end a:not(.button){margin:10px 0 0;display:block}.area-guide .area-intro{padding-block:35px 10px}}
