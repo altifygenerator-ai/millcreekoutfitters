@@ -18,3 +18,4 @@ jobs:
           test -n "$CHROME_PATH"
           node scripts/staff-calendar-browser.mjs
           node scripts/content-draft-browser.mjs
+          node scripts/staff-pos-browser.mjs

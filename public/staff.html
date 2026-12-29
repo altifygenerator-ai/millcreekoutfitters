@@ -136,6 +136,14 @@
             </form>
           </div>
         </details>
+        <details id="pos-panel">
+          <summary>Store cart review</summary>
+          <p>Use reviewed store stock and prices to check a cart before payment. This panel does not record a sale, reserve stock or charge a card.</p>
+          <button id="pos-load" type="button" disabled>Load reviewed catalog</button>
+          <p id="pos-status" role="status"></p>
+          <div class="import-table"><table id="pos-table"><thead><tr><th>SKU</th><th>Item</th><th>Price</th><th>In stock</th><th>Tax</th><th>Quantity</th></tr></thead><tbody></tbody></table></div>
+          <p id="pos-total" role="status"></p>
+        </details>
         <details id="totals-panel">
           <summary>Reservation and store totals</summary>
           <div id="counts"></div>
