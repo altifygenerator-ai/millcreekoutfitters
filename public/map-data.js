@@ -7,7 +7,7 @@ const overview = local+'campground-overview.webp';
 const water = { photo:local+'water-electric-example.webp',page:'/camping/water-and-electric-rv-tent-sites', caption:'Example of the water and electric sites',url:original+'/camping/water-and-electric-rv-tent-sites' };
 const bunk = {photo:local+'bunk-cabin-example.webp',page:'/lodging/bunk-cabins',caption:'Bunk cabin interior example (A or B)',url:original+'/lodging/bunk-cabins'};
 const rustic = {photo:local+'rustic-cabin-example.webp',page:'/lodging/rustic-cabins',caption:'Rustic cabin interior example (C or D)',url:original+'/lodging/rustic-cabins'};
-const deluxe = {photo:local+'cabin-row.webp',page:'/cabins',caption:'Cabins at Mill Creek; view both deluxe layouts on the cabins page',url:original+'/cabins'};
+const deluxe = {photo:local+'deluxe-double-queen-example.webp',page:'/cabins',caption:'Example of a deluxe cabin interior; confirm the E/F bed layout before booking',url:original+'/cabins'};
 export function unitMedia(unit){ return unit.kind==='rv'?(unit.type==='Full hookup'?full:water):unit.type==='Bunk'?bunk:unit.type==='Rustic'?rustic:deluxe; }
 // Coordinates are in the original 1536 × 768 artwork, not geographical coordinates.
 const rvShapes = {
@@ -51,6 +51,13 @@ export const areaRegions=Object.freeze([
  area('parking-east','Day parking (east)','Day parking area; not an overnight campsite.','M 1257 379 L 1441 347 L 1456 430 L 1261 475 Z')
 ]);
 export const regions=Object.freeze([...unitRegions,...areaRegions]);
+// Require one exact boolean for every named accommodation and the requested dates.
+export function completeMapAvailability(result,start,end){
+ if(!result||result.start!==start||result.end!==end||!result.units||typeof result.units!=='object'||Array.isArray(result.units))return null;
+ const keys=Object.keys(result.units);
+ if(keys.length!==unitRegions.length||!unitRegions.every(u=>Object.hasOwn(result.units,u.key)&&typeof result.units[u.key]==='boolean'))return null;
+ return Object.fromEntries(unitRegions.map(u=>[u.key,result.units[u.key]]));
+}
 export const regionStatus=(region,availability)=>region.kind==='area'?'facility':typeof availability?.[region.key]==='boolean'?(availability[region.key]?'available':'unavailable'):'unknown';
 export function regionLink(key,start,end){const p=new URLSearchParams({unit:key});if(start&&end){p.set('start',start);p.set('end',end);}return '/?'+p+'#stay';}
 export function spotLink(key,start,end) {
