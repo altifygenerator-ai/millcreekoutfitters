@@ -52,3 +52,17 @@ The events page retains the original published April 10, 2027 trail cleanup
 (no invented exact date/time), past event types and pavilion/contact details.
 No registration form, customer messages or additional events were created.
 The legal routes remain held for owner review.
+
+### December 28 review alternatives
+
+All 38 sitemap paths now have static guest entries linked through the guest
+navigation. The three original legal pages link to their existing hosted
+Termageddon policies, which were confirmed directly. The cookie page links to
+the original cookie information for this preview only; it must not become a
+self-link after the domain is moved. The original legal text is not rewritten
+or silently applied to a replacement checkout. Policy and consent review and
+owner acceptance remain mandatory before cutover. The contact and gallery
+pages link to the verified Mill Creek Facebook and Instagram profiles listed
+by Arkansas Tourism. These links do not load tracking feeds automatically.
+The original contact form and live social feed still need a secure delivery
+and consent configuration if desired in the replacement site.
