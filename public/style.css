@@ -1038,3 +1038,5 @@ summary {
 }
 .heritage-preview .guest-page-intro>img{width:auto;max-width:min(100%,960px);height:auto;max-height:440px;background:transparent;object-fit:contain;}
 @media(max-width:620px){.heritage-preview .guest-page-intro>img{height:auto;max-height:300px;}}
+
+.video-preview .hero h1 {text-wrap:balance;}
