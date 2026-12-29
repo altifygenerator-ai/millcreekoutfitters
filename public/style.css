@@ -1009,3 +1009,20 @@ summary {
  .heritage-preview .guest-page-intro>img {height:min(250px,65vw);}
  .heritage-preview .guest-page-intro p:not(.kicker) {font-size:18px;}
 }
+
+/* Amenities and cabin presentation: scoped to the guest content only. */
+.heritage-preview .property-amenities>h2 {text-align:center;}
+.heritage-preview .amenity-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px;}
+.heritage-preview .amenity-grid article {border:1px solid #e0e4db;text-align:center;padding:0 0 18px;overflow:hidden;}
+.heritage-preview .amenity-grid article img {width:100%;display:block;aspect-ratio:16/10;object-fit:cover;}
+.heritage-preview .amenity-grid h3 {margin:14px 12px 6px;}
+.heritage-preview .amenity-grid p {max-width:34rem;margin:6px auto 10px;padding-inline:16px;line-height:1.45;}
+.heritage-preview .amenity-grid .amenity-supply {grid-column:1/-1;background:#f7f5ef;padding:16px;text-align:center;}
+.heritage-preview .amenity-grid .amenity-supply h3 {margin-top:0;}
+.heritage-preview.cabin-photo-page .guest-card-grid article img {width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft-paper);}
+.heritage-preview.cabin-photo-page .cabin-image-caption {font-size:14px;color:#405149;text-align:center;margin:8px auto 16px;}
+.heritage-preview.cabin-photo-page .guest-page-intro .cabin-image-caption {font-size:14px;margin:-12px 0 0;}
+.heritage-preview.cabin-photo-page .cabin-shared-amenities {text-align:center;}
+.heritage-preview.cabin-photo-page .cabin-features {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;margin:18px auto 0;padding:0;max-width:960px;}
+.heritage-preview.cabin-photo-page .cabin-features li {padding:12px 8px;background:#f7f5ef;border:1px solid #e0e4db;line-height:1.35;}
+@media(max-width:620px){.heritage-preview .amenity-grid{grid-template-columns:1fr;gap:16px}.heritage-preview.cabin-photo-page .cabin-features{grid-template-columns:repeat(2,minmax(0,1fr));}}

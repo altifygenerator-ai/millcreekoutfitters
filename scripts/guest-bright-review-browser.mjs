@@ -23,7 +23,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:920}});const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-  for(const route of ['/','/cabins','/lodging','/guided-tours','/utv-rentals','/camping-and-rv-sites','/about','/things-to-do','/book.html']){
+  for(const route of ['/','/cabins','/lodging','/guided-tours','/utv-rentals','/camping-and-rv-sites','/about','/things-to-do','/book.html','/about-the-property','/lodging/deluxe-cabin-double-queen','/lodging/deluxe-cabin-single-queen','/lodging/bunk-cabins','/lodging/rustic-cabins']){
    await page.goto(origin+route);await page.locator('h1').waitFor();await page.evaluate(()=>document.fonts.ready.then(()=>true));
    assert.equal(await page.locator('h1').count(),1,route);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow at '+width);
@@ -38,8 +38,26 @@ try{
    }
    if(route==='/cabins')assert.match(await page.locator('.guest-page-intro>img').getAttribute('src'),/deluxe-double-queen-example/);
    if(route==='/lodging')assert.match(await page.locator('.guest-card-grid article img').first().getAttribute('src'),/deluxe-double-queen-example/);
+   if(route==='/about-the-property'){
+    assert.equal(await page.locator('.amenity-grid article').count(),5);
+    assert.ok(await page.locator('.guest-map-art').isVisible());
+    assert.match(await page.locator('.amenity-supply').innerText(),/Fuel, ice, beer, firewood and propane/);
+    assert.equal(await page.locator('.amenity-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),width===390?1:2);
+   }
+   if(route==='/cabins'){
+    assert.equal(await page.locator('.guest-card-grid article').count(),4);
+    const photos=await page.locator('.guest-card-grid article img').evaluateAll(nodes=>nodes.map(e=>({src:e.getAttribute('src'),fit:getComputedStyle(e).objectFit})));
+    assert.deepEqual(photos.map(x=>x.src),['/media/deluxe-double-queen-example.webp','/media/deluxe-single-queen-example.webp','/media/bunk-cabin-example.webp','/media/rustic-cabin-example.webp']);
+    assert.ok(photos.every(x=>x.fit==='contain'));
+    assert.equal(await page.locator('.cabin-features li').count(),6);
+   }
+   if(route.startsWith('/lodging/')){
+    const photo=page.locator('.guest-page-intro>img');
+    assert.match(await photo.getAttribute('src'),/-example\.webp$/);
+    assert.ok(await page.locator('.cabin-image-caption').isVisible());
+   }
    if(route==='/book.html')assert.ok(await page.locator('#booking-form').isVisible());
   }
-  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: nine routes, white headers, separate hero, original map, cabin interiors and booking destinations.');
+  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: fourteen routes, white headers, separate hero, original map, cabin interiors and booking destinations.');
  }
 }finally{await browser?.close();await new Promise(r=>srv.close(r));}
