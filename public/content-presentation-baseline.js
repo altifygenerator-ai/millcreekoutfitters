@@ -1,7 +1,11 @@
 // Reviewed local Mill Creek media only; no user-supplied URLs or uploads.
-export const PRESENTATION_VERSION = "presentation-v2-bright-review";
+export const PRESENTATION_VERSION = "presentation-v3-video-review";
 export const PHOTO_CHOICES = Object.freeze({
   "home": [
+    [
+      "mill-creek-hero-poster.webp",
+      "Mill Creek side-by-sides crossing a waterfall"
+    ],
     [
       "blue-loop.webp",
       "UTV on the Blue Loop route"

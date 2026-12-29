@@ -8,8 +8,9 @@
     <meta name="description" content="Cabins, RV sites, tent camping and UTV rentals and guided tours with direct access to the Mill Creek trails in the Ozarks." />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/hero-video.js"></script>
   </head>
-  <body class="heritage-preview">
+  <body class="heritage-preview video-preview direction-centered">
     <a class="skip" href="#main">Skip to trip planning</a>
     <div class="contact-strip"><div class="wrap"><a href="/contact">145 Madison 5334, Combs, AR 72721</a><a href="mailto:contact@millcreekoutfitters.com">contact@millcreekoutfitters.com</a><a href="tel:+18706923625">870-692-3625</a><a href="tel:+14792412245">479-241-2245</a></div></div>
     <header class="mast">
@@ -28,12 +29,11 @@
     </header>
     <main id="main">
       <section class="hero">
-        <img
-          fetchpriority="high"
-          class="cover"
-          alt="Side-by-side above a waterfall on the Blue Loop"
-          src="/media/blue-loop.webp"
-        />
+        <div class="hero-media">
+          <img fetchpriority="high" class="cover" alt="Mill Creek side-by-sides crossing a waterfall" src="/media/mill-creek-hero-poster.webp" width="960" height="540">
+          <video id="hero-video" muted loop playsinline preload="none" aria-hidden="true" data-src="/media/mill-creek-hero.mp4"></video>
+          <button id="hero-video-toggle" type="button" class="hero-video-toggle" aria-label="Play Mill Creek video" hidden>Play video</button>
+        </div>
         <div class="wrap">
           <p class="kicker">Combs, Arkansas</p>
           <h1>Your #1 Weekend Riding Destination in Northwest Arkansas</h1>

@@ -6,7 +6,7 @@ begin
  perform 1 from public.mc_staff where user_id=p_staff and active and role in ('owner','manager') for share;
  if not found then raise exception 'staff permission required' using errcode='42501'; end if;
  allowed:=case p_page
- when 'home' then array['blue-loop.webp','campground-overview.webp','trailhead-rides.webp']
+ when 'home' then array['mill-creek-hero-poster.webp','blue-loop.webp','campground-overview.webp','trailhead-rides.webp']
  when 'lodging' then array['cabin-row.webp','campground-overview.webp','campgrounds-dusk.webp']
  when 'cabins' then array['cabin.webp','deluxe-double-queen-example.webp','deluxe-single-queen-example.webp','bunk-cabin-example.webp','rustic-cabin-example.webp']
  when 'camping-and-rv-sites' then array['campground-overview.webp','full-hookup-example.webp','water-electric-example.webp']
@@ -14,7 +14,7 @@ begin
  when 'guided-tours' then array['trailhead-rides.webp','blue-loop.webp','frog.webp','mountain.webp','oark.webp','bigfoot-ride.webp']
  when 'about' then array['campgrounds-dusk.webp','campground-overview.webp','cabin-row.webp']
  else null end;
- if allowed is null or p_version is distinct from 'presentation-v2-bright-review' then raise exception 'unknown page or source version'; end if;
+ if allowed is null or p_version is distinct from 'presentation-v3-video-review' then raise exception 'unknown page or source version'; end if;
  v_slug:='presentation:'||p_page;
  perform pg_catalog.pg_advisory_xact_lock(104729,pg_catalog.hashtext(v_slug));
  select draft into v_draft from public.mc_content where slug=v_slug for update;

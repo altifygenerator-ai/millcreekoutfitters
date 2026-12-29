@@ -11,7 +11,7 @@ const srv=createServer(async(req,res)=>{
  if(!path.slice(path.lastIndexOf('/')).includes('.'))path+='/index.html';
  const file=resolve(root,'.'+path);
  if(!file.startsWith(root+'/')){res.statusCode=404;return res.end();}
- try{const bytes=await readFile(file);const types={js:'text/javascript',css:'text/css',webp:'image/webp',woff2:'font/woff2',html:'text/html'};
+ try{const bytes=await readFile(file);const types={js:'text/javascript',css:'text/css',webp:'image/webp',mp4:'video/mp4',woff2:'font/woff2',html:'text/html'};
  res.setHeader('Content-Type',types[path.split('.').at(-1)]||'application/octet-stream');res.end(bytes);}
  catch{res.statusCode=404;res.end();}
 });
@@ -30,8 +30,21 @@ try{
    const header=page.locator('header').first();
    assert.equal(await header.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)',route+' header');
    if(route==='/'){
-    const b=await page.locator('.hero').evaluate(e=>({title:e.querySelector('h1').getBoundingClientRect().bottom,photo:e.querySelector('.cover').getBoundingClientRect().top,photoWidth:e.querySelector('.cover').getBoundingClientRect().width,width:innerWidth}));
-    assert.ok(b.photo>b.title);assert.ok(b.photoWidth>=b.width-20);
+    const b=await page.locator('.hero').evaluate(e=>({title:e.querySelector('h1').getBoundingClientRect(),photo:e.querySelector('.hero-media').getBoundingClientRect(),split:document.body.classList.contains('direction-split'),width:innerWidth}));
+    if(width===390)assert.ok(b.photo.bottom<=b.title.top);
+    else if(b.split)assert.ok(b.photo.right<=b.title.left);
+    else assert.ok(b.photo.top>b.title.bottom);
+    if(!b.split||width===390)assert.ok(b.photo.width>=b.width-20);
+    const video=page.locator('#hero-video'),toggle=page.locator('#hero-video-toggle');
+    assert.equal(await video.evaluate(v=>v.muted&&v.playsInline&&v.loop),true);
+    if(width===390){
+      assert.equal(await video.getAttribute('src'),null);
+      await toggle.click();
+    }
+    await page.waitForFunction(()=>{const v=document.querySelector('#hero-video');return !v.paused&&v.currentTime>0;},null,{timeout:10000});
+    assert.equal(await video.evaluate(v=>v.videoWidth),960);
+    await toggle.click();await page.waitForFunction(()=>document.querySelector('#hero-video').paused);
+    assert.equal(await toggle.getAttribute('aria-label'),'Play Mill Creek video');
     assert.equal(await page.locator('#map-overlay path').count(),30);
     assert.equal(await page.locator('.mast .button').getAttribute('href'),'/book.html');
     if(width===390){await page.locator('#menu').click();assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');await page.locator('#menu').click();}
@@ -40,6 +53,9 @@ try{
    if(route==='/lodging')assert.match(await page.locator('.guest-card-grid article img').first().getAttribute('src'),/deluxe-double-queen-example/);
    if(route==='/book.html')assert.ok(await page.locator('#booking-form').isVisible());
   }
-  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: nine routes, white headers, separate hero, original map, cabin interiors and booking destinations.');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(origin+'/');
+  assert.equal(await page.locator('#hero-video').getAttribute('src'),null);
+  assert.equal(await page.locator('#hero-video-toggle').getAttribute('aria-label'),'Play Mill Creek video');
+  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: nine routes, white headers, separate hero, silent playback, pause and reduced motion, original map, cabin interiors and booking destinations.');
  }
 }finally{await browser?.close();await new Promise(r=>srv.close(r));}

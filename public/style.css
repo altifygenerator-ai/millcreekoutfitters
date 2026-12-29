@@ -1009,3 +1009,32 @@ summary {
  .heritage-preview .guest-page-intro>img {height:min(250px,65vw);}
  .heritage-preview .guest-page-intro p:not(.kicker) {font-size:18px;}
 }
+
+/* Two client review directions share the same real, silent video and the
+   same underlying booking/map functionality. The image is an original frame
+   from the video; motion never hides the booking controls. */
+.video-preview .hero-media{position:relative;width:100%;overflow:hidden;background:#142c24;isolation:isolate;}
+.video-preview .hero .hero-media .cover{height:100%;width:100%;position:absolute;inset:0;object-fit:cover;object-position:center;z-index:0;}
+.video-preview .hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;z-index:1;pointer-events:none;}
+.video-preview .hero-media.video-visible video{opacity:1;}
+.video-preview .hero-video-toggle{position:absolute;bottom:15px;right:16px;z-index:2;min-height:44px;background:#fff;color:#132923;border:1px solid #e4e6df;padding:8px 15px;font-size:15px;}
+.video-preview .hero-video-toggle:hover{background:#ffdf9c!important;}
+.video-preview .hero .wrap{padding:clamp(19px,2.6vw,32px) 0 clamp(17px,2.3vw,28px);}
+.video-preview .hero h1{font-size:clamp(32px,3.75vw,55px);max-width:1000px;line-height:1.04;}
+.video-preview .hero .kicker{margin-bottom:8px;font-size:12px;}
+.video-preview .hero .lead{font-size:clamp(17px,1.6vw,20px);margin:10px auto 13px;}
+.video-preview .hero .hero-gift{font-size:14px;margin:9px 0 0;}
+.direction-centered .hero-media{height:clamp(290px,40vw,570px);}
+.video-preview .guest-page-intro>img{width:auto;max-width:min(100%,960px);height:auto;max-height:440px;background:transparent;object-fit:contain;}
+.video-preview .adventure-grid img,.video-preview .guest-card-grid img{aspect-ratio: 16/10;}
+.video-preview .adventure-grid h3,.video-preview .guest-card-grid h3{font-size:clamp(24px,2.3vw,32px);}
+@media(max-width:760px){
+ .video-preview:not(.guest-page) .hero .wrap{order:1;width:90%;padding:19px 0 23px;}
+ .video-preview .hero-media{height:auto;aspect-ratio:16/9;}
+ .video-preview .hero h1{font-size:clamp(31px,8.7vw,44px);}
+ .video-preview .hero .actions a{min-height:44px;}
+ .video-preview .hero-video-toggle{bottom:10px;right:10px;padding:7px 12px;font-size:14px;}
+ .video-preview .guest-page-intro>img{height:auto;max-height:300px;}
+}
+.heritage-preview .guest-page-intro>img{width:auto;max-width:min(100%,960px);height:auto;max-height:440px;background:transparent;object-fit:contain;}
+@media(max-width:620px){.heritage-preview .guest-page-intro>img{height:auto;max-height:300px;}}

@@ -27,7 +27,12 @@ test('original guest route files retain one title, noindex and local photos',()=
       assert.ok(fs.existsSync(new URL(image[1].slice(1),publicDir)),route+' missing '+image[1]);
     }
     // The public copy uses confirmed existing booking links, not a new checkout or new public rates.
-    assert.doesNotMatch(html,/\$\d|<form[^>]*method="post"|<iframe\b|<video\b/i,route);
+    assert.doesNotMatch(html,/\$\d|<form[^>]*method="post"|<iframe\b/i,route);
+    if(route)assert.doesNotMatch(html,/<video\b/i,route);
+    else {
+      assert.equal((html.match(/<video\b/g)||[]).length,1);
+      assert.match(html,/<video[^>]+muted[^>]+loop[^>]+playsinline[^>]+preload="none"[^>]+data-src="\/media\/mill-creek-hero.mp4"/);
+    }
   }
 });
 test('original homepage and detail CTAs target exact existing Peek products',()=>{
