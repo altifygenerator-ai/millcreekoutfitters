@@ -888,21 +888,20 @@ summary {
 .office #content-preview-heading,.office #content-preview-intro{white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Silas review: a brighter campground site, with Mill Creek's original logo,
-   deep green, ochre buttons, typography, photographs and wording intact.
+   original red and cyan actions, typography, photographs and wording intact.
    The page title stands on its own instead of obscuring the main photograph. */
 .heritage-preview,.area-guide {
  --paper:#fff;
- --soft-paper:#f7f5ef;
  background:#fff;
 }
 .heritage-preview .contact-strip .wrap {justify-content:center;gap:8px 22px;}
-.heritage-preview .contact-strip {background:#17352b;color:white;}
-.heritage-preview .mast {background:#fff;color:var(--ink);border-bottom:1px solid #e4e6df;}
+.heritage-preview .contact-strip {background:var(--brand-red);color:white;}
+.heritage-preview .mast {background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);}
 .heritage-preview .mast .wrap {height:92px;justify-content:space-between;gap:clamp(12px,2.2vw,28px);}
 .heritage-preview .mast .badge {align-self:center;margin:0;width:91px;flex:none;}
 .heritage-preview .mast .badge img {width:91px;height:auto;display:block;}
 .heritage-preview .mast nav {justify-content:center;gap:clamp(12px,2vw,28px);}
-.heritage-preview .mast nav a:hover {color:#806018;text-decoration:underline;}
+.heritage-preview .mast nav a:hover {color:var(--brand-red);text-decoration:underline;}
 .heritage-preview .mast .button {margin-left:0;}
 .heritage-preview .mast #menu {color:var(--ink);}
 .heritage-preview:not(.guest-page) .hero {
@@ -914,28 +913,28 @@ summary {
  order:-1;display:grid;justify-items:center;text-align:center;
  padding:clamp(24px,3.6vw,52px) 0 clamp(21px,3vw,39px);
 }
-.heritage-preview .hero .kicker,.heritage-preview .lodge .kicker {color:#806018;}
+.heritage-preview .hero .kicker,.heritage-preview .lodge .kicker {color:var(--brand-red);}
 .heritage-preview .hero h1 {max-width:1020px;font-size:clamp(38px,5.25vw,75px);line-height:1.03;}
 .heritage-preview .hero .lead {max-width:840px;margin:14px 0 18px;font-size:clamp(18px,2vw,22px);}
 .heritage-preview .hero .actions {justify-content:center;}
 .heritage-preview .hero .outline {background:#fff;color:var(--ink);border:1.5px solid var(--ink);}
-.heritage-preview .hero .outline:hover {background:#fff3db;}
+.heritage-preview .hero .outline:hover {background:var(--brand-cyan-hover);}
 .heritage-preview .hero .hero-gift {margin:11px 0 0;font-size:15px;}
 .heritage-preview:not(.guest-page) .hero .cover {
  position:relative;inset:auto;z-index:auto;display:block;
  width:100%;height:clamp(260px,33vw,500px);object-fit:cover;object-position:50% 42%;
 }
-.heritage-preview .reserve {background:#f7f5ef;color:var(--ink);border-bottom:1px solid #e0e3d9;}
+.heritage-preview .reserve {background:var(--soft-paper);color:var(--ink);border-bottom:1px solid var(--rule);}
 .heritage-preview .reserve .wrap {padding:18px 0;justify-content:center;gap:14px clamp(16px,4vw,50px);}
 .heritage-preview .reserve h2 {color:var(--ink);font-size:26px;}
 .heritage-preview .reserve a:not(.button) {text-decoration-thickness:1px;}
-.heritage-preview .reserve a:not(.button):hover {color:#806018;}
+.heritage-preview .reserve a:not(.button):hover {color:var(--brand-red);}
 .heritage-preview .block {padding:clamp(32px,4.5vw,60px) 0;}
 .heritage-preview .adventure>h2,.heritage-preview #tours>h2,.heritage-preview #tours>p,
 .heritage-preview .trail-help {text-align:center;}
 .heritage-preview .adventure-grid,.heritage-preview .guest-card-grid {gap:clamp(18px,2.7vw,32px);margin-top:24px;}
 .heritage-preview .adventure-grid article,.heritage-preview .guest-card-grid article {
- background:#fff;border:1px solid #e0e4db;align-items:center;text-align:center;padding:0 0 21px;overflow:hidden;
+ background:#fff;border:1px solid var(--rule);align-items:center;text-align:center;padding:0 0 21px;overflow:hidden;
 }
 .heritage-preview .adventure-grid img,.heritage-preview .guest-card-grid img {
  aspect-ratio: 16/10;object-fit:cover;margin-bottom:19px;
@@ -947,7 +946,7 @@ summary {
 .heritage-preview .adventure-grid p,.heritage-preview .guest-card-grid p {margin:9px 0 17px;}
 .heritage-preview .adventure-grid a:not(.button) {margin-top:auto;}
 .heritage-preview .guest-card-links {justify-content:center;padding:0 14px;}
-.heritage-preview .basecamp {background:#f7f5ef;padding:clamp(28px,4vw,55px) 0;}
+.heritage-preview .basecamp {background:var(--soft-paper);padding:clamp(28px,4vw,55px) 0;}
 .heritage-preview .basecamp-layout {gap:clamp(22px,4vw,52px);}
 .heritage-preview .basecamp-layout img {aspect-ratio:16/10;}
 .heritage-preview .basecamp-layout h2,.heritage-preview .lodge h2 {font-size:clamp(34px,3.6vw,54px);}
@@ -956,7 +955,7 @@ summary {
 .heritage-preview .routes figure img {aspect-ratio:16/10;}
 .heritage-preview .split {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,44px);padding-top:26px;margin-top:26px;text-align:center;}
 .heritage-preview .split img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:16px;}
-.heritage-preview .lodge {background:#f7f5ef;color:var(--ink);grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;}
+.heritage-preview .lodge {background:var(--soft-paper);color:var(--ink);grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;}
 .heritage-preview .lodge>div {padding:clamp(24px,3.5vw,54px);}
 .heritage-preview .lodge img {height:100%;min-height:280px;max-height:460px;object-fit:cover;}
 .heritage-preview .guest-section-heading {justify-content:center;align-items:baseline;text-align:center;}
@@ -967,18 +966,18 @@ summary {
 .heritage-preview .guest-page-intro p:not(.kicker) {margin:12px auto;font-size:20px;max-width:760px;}
 .heritage-preview .guest-page-intro .guest-actions {justify-content:center;margin:16px 0 0;}
 .heritage-preview .guest-page-intro>img {width:100%;height:clamp(230px,36vw,420px);max-width:960px;aspect-ratio:auto;object-fit:contain;background:var(--soft-paper);display:block;}
-.heritage-preview .guest-section {margin-top:clamp(30px,4vw,54px);padding-top:24px;border-top:1px solid #e6e7e1;}
+.heritage-preview .guest-section {margin-top:clamp(30px,4vw,54px);padding-top:24px;border-top:1px solid var(--rule);}
 .heritage-preview .guest-section:has(.guest-card-grid)>h2,.heritage-preview .guest-section:has(.guest-gallery)>h2 {text-align:center;}
 .heritage-preview .guest-gallery {gap:16px 22px;}
 .heritage-preview .guest-gallery figcaption {text-align:center;}
 .heritage-preview .guest-card-grid:has(>article:nth-child(4)):not(:has(>article:nth-child(5))) {grid-template-columns:repeat(2,minmax(0,1fr));max-width:960px;margin-inline:auto;}
-.area-guide .area-header {background:white;color:var(--ink);border-bottom:1px solid #e0e4db;}
+.area-guide .area-header {background:white;color:var(--ink);border-bottom:1px solid var(--rule);}
 .area-guide .area-nav nav a,.area-guide .area-phone {color:var(--ink);}
-.area-guide .area-nav nav a[aria-current=page] {color:#806018;}
-.area-guide .area-end {background:#f7f5ef;}
+.area-guide .area-nav nav a[aria-current=page] {color:var(--brand-red);}
+.area-guide .area-end {background:var(--soft-paper);}
 @media(max-width:1200px) {
  .heritage-preview:not(.guest-page) .mast #menu {margin-left:auto;background:#fff;}
- .heritage-preview:not(.guest-page) .mast #nav {background:#fff;color:var(--ink);border-bottom:1px solid #e0e4db;}
+ .heritage-preview:not(.guest-page) .mast #nav {background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);}
 }
 @media(max-width:900px) {
  .heritage-preview .mast .wrap {height:76px;min-height:76px;}
@@ -1013,12 +1012,12 @@ summary {
 /* Two client review directions share the same real, silent video and the
    same underlying booking/map functionality. The image is an original frame
    from the video; motion never hides the booking controls. */
-.video-preview .hero-media{position:relative;width:100%;overflow:hidden;background:#142c24;isolation:isolate;}
+.video-preview .hero-media{position:relative;width:100%;overflow:hidden;background:var(--ink);isolation:isolate;}
 .video-preview .hero .hero-media .cover{height:100%;width:100%;position:absolute;inset:0;object-fit:cover;object-position:center;z-index:0;}
 .video-preview .hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;z-index:1;pointer-events:none;}
 .video-preview .hero-media.video-visible video{opacity:1;}
-.video-preview .hero-video-toggle{position:absolute;bottom:15px;right:16px;z-index:2;min-height:44px;background:#fff;color:#132923;border:1px solid #e4e6df;padding:8px 15px;font-size:15px;}
-.video-preview .hero-video-toggle:hover{background:#ffdf9c!important;}
+.video-preview .hero-video-toggle{position:absolute;bottom:15px;right:16px;z-index:2;min-height:44px;background:#fff;color:var(--ink);border:1px solid var(--rule);padding:8px 15px;font-size:15px;}
+.video-preview .hero-video-toggle:hover{background:var(--brand-cyan)!important;}
 .video-preview .hero .wrap{padding:clamp(19px,2.6vw,32px) 0 clamp(17px,2.3vw,28px);}
 .video-preview .hero h1{font-size:clamp(32px,3.75vw,55px);max-width:1000px;line-height:1.04;}
 .video-preview .hero .kicker{margin-bottom:8px;font-size:12px;}
@@ -1058,20 +1057,75 @@ summary {
 /* Amenities and cabin presentation: scoped to the guest content only. */
 .heritage-preview .property-amenities>h2 {text-align:center;}
 .heritage-preview .amenity-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px;}
-.heritage-preview .amenity-grid article {border:1px solid #e0e4db;text-align:center;padding:0 0 18px;overflow:hidden;}
+.heritage-preview .amenity-grid article {border:1px solid var(--rule);text-align:center;padding:0 0 18px;overflow:hidden;}
 .heritage-preview .amenity-grid article img {width:100%;display:block;aspect-ratio:16/10;object-fit:cover;}
 .heritage-preview .amenity-grid h3 {margin:14px 12px 6px;}
 .heritage-preview .amenity-grid p {max-width:34rem;margin:6px auto 10px;padding-inline:16px;line-height:1.45;}
-.heritage-preview .amenity-grid .amenity-supply {grid-column:1/-1;background:#f7f5ef;padding:16px;text-align:center;}
+.heritage-preview .amenity-grid .amenity-supply {grid-column:1/-1;background:var(--soft-paper);padding:16px;text-align:center;}
 .heritage-preview .amenity-grid .amenity-supply h3 {margin-top:0;}
 .heritage-preview.cabin-photo-page .guest-card-grid article img {width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft-paper);}
-.heritage-preview.cabin-photo-page .cabin-image-caption {font-size:14px;color:#405149;text-align:center;margin:8px auto 16px;}
+.heritage-preview.cabin-photo-page .cabin-image-caption {font-size:14px;color:var(--muted-text);text-align:center;margin:8px auto 16px;}
 .heritage-preview.cabin-photo-page .guest-page-intro .cabin-image-caption {font-size:14px;margin:-12px 0 0;}
 .heritage-preview.cabin-photo-page .cabin-shared-amenities {text-align:center;}
 .heritage-preview.cabin-photo-page .cabin-features {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;margin:18px auto 0;padding:0;max-width:960px;}
-.heritage-preview.cabin-photo-page .cabin-features li {padding:12px 8px;background:#f7f5ef;border:1px solid #e0e4db;line-height:1.35;}
+.heritage-preview.cabin-photo-page .cabin-features li {padding:12px 8px;background:var(--soft-paper);border:1px solid var(--rule);line-height:1.35;}
 @media(max-width:620px){.heritage-preview .amenity-grid{grid-template-columns:1fr;gap:16px}.heritage-preview.cabin-photo-page .cabin-features{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
 /* Original policy routes: compact footer links on every guest page. */
 footer .wrap.policy-footer { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.45rem; padding-top:1rem; margin-top:.8rem; border-top:1px solid currentColor; font-size:.85rem; }
 footer .wrap.policy-footer a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+
+/* Mill Creek original public-site palette. The original header/booking action
+   is #c0392b, with #6bd4eb for cabin/RV booking. Use clean white and neutral
+   graphite/gray around real photos. Keep the logo and map artwork unchanged,
+   and retain red/green availability semantics independently from brand color. */
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) {
+ --ink:#252525;
+ --paper:#fff;
+ --soft-paper:#f3f4f5;
+ --rule:#d9dbde;
+ --muted-text:#50545a;
+ --brand-red:#c0392b;
+ --brand-red-hover:#a82f25;
+ --brand-cyan:#6bd4eb;
+ --brand-cyan-hover:#44bad4;
+ --gold:#6bd4eb;
+ color:var(--ink);
+ background:var(--paper);
+}
+.heritage-preview .contact-strip {background:var(--brand-red);color:#fff;border-color:transparent;}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) .button,
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) button:not(.unit):not(.hero-video-toggle):not(#menu) {
+ background:var(--brand-red);color:#fff;
+}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) .button:hover,
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) button:not(.unit):not(.hero-video-toggle):not(#menu):not(:disabled):hover {
+ background:var(--brand-red-hover);color:#fff;
+}
+.heritage-preview .hero .outline {background:var(--brand-cyan);color:var(--ink);border:1.5px solid transparent;}
+.heritage-preview .hero .outline:hover {background:var(--brand-cyan-hover);color:var(--ink);}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) .kicker:before {background:var(--brand-red);}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) .kicker {color:var(--brand-red);}
+.area-guide .area-hero .kicker {color:var(--brand-cyan);}
+.heritage-preview .mast #menu:hover {background:var(--soft-paper);color:var(--ink);}
+.heritage-preview #tour-list button:not([aria-pressed='true']) {background:none;color:var(--ink);}
+.heritage-preview #tour-list button:not([aria-pressed='true']):hover {background:var(--soft-paper);color:var(--ink);}
+.heritage-preview #tour-list button[aria-pressed='true'] {background:var(--ink);color:#fff;border-left-color:var(--brand-red);}
+.heritage-preview #tour-list button[aria-pressed='true']:hover {background:#373737;color:#fff;}
+.heritage-preview .reserve a:not(.button):hover,
+.heritage-preview .mast nav a:hover,
+.area-guide .area-nav nav a:hover,
+.booking-page .booking-header nav a:hover {color:var(--brand-red);}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) footer {background:var(--ink);color:#fff;}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) footer a:hover {color:var(--brand-cyan);}
+.heritage-preview .detail {background:var(--soft-paper);border-left-color:var(--brand-red);}
+.heritage-preview .map-wrap,.heritage-preview .map-hover {border-color:var(--rule);}
+.heritage-preview .original-map,.heritage-preview .unit-location,.spot-page .unit-location {background:var(--ink);}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) .muted,
+.heritage-preview .map-hover small,.heritage-preview .detail small,
+.heritage-preview .map-card-visuals figcaption {color:var(--muted-text);}
+:is(.heritage-preview,.area-guide,.booking-page,.spot-page) input {border-color:#898d92;color:var(--ink);}
+.heritage-preview .map-wrap:focus-visible,.heritage-preview select:focus-visible {outline-color:#17669a;}
+.spot-page .spot-header {background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);}
+.spot-page .spot-layout figure img {background:var(--soft-paper);}
+.heritage-preview .hero-video-toggle:hover {color:var(--ink);}
