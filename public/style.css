@@ -1072,3 +1072,15 @@ summary {
  .direction-split .adventure-grid article{text-align:left;align-items:flex-start;padding-bottom:16px;border:0;border-bottom:2px solid #e8d6ad;}
  .direction-split .adventure-grid h3,.direction-split .adventure-grid p{padding:0;}
 }
+/* The explicit direction class outranks the previous centered heritage hero. */
+.video-preview .hero h1{text-wrap:balance;}
+@media(min-width:1001px){
+ .video-preview.direction-split:not(.guest-page) .hero .wrap{order:1;justify-items:start;text-align:left;}
+ .video-preview.direction-split .hero .actions{justify-content:flex-start;}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .video-preview.direction-split:not(.guest-page) .hero .wrap{order:1;}
+}
+@media(max-width:760px){
+ .video-preview.direction-split:not(.guest-page) .hero .wrap{order:1;justify-items:start;text-align:left;}
+}
