@@ -1,0 +1,5 @@
+# Site presentation draft review
+
+This extends the existing manager/owner-only Website copy drafts panel with separate presentation drafts for all seven core pages. Select a verified local main photo (including interior cabin category photos, labeled as category examples) or propose showing/hiding guided tours. The toggle is explicitly a future release proposal only; it does not remove a page, modify SEO, alter provider bookings or change the guest site. No arbitrary uploads or URL entry.
+
+Candidate SQL in docs/sql only; install and enable separately after approval. Uses the same authenticated GET/POST endpoint and draft feature gate, independent revision and audit action, distinct presentation:page slug. Existing intro drafts and all published fields remain untouched. A publish workflow, expanded editable body/card text and photo slots, media upload/storage/versioning and route/booking-safe tour publication need separate release controls. The actual current static pages remain authoritative until a reviewed approved publish.

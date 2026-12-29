@@ -12,3 +12,13 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Staff calendar browser fixture
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -n "$CHROME_PATH"
+          node scripts/staff-calendar-browser.mjs
+          node scripts/content-draft-browser.mjs
+          node scripts/staff-pos-browser.mjs
+          node scripts/booking-search-browser.mjs
+          node scripts/guest-bright-review-browser.mjs
+          node scripts/map-blocked-browser.mjs
