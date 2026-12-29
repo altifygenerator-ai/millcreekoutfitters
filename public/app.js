@@ -1,5 +1,5 @@
 import { units, tours, validateDates } from './catalog.js';
-import { mapArtwork, regions, regionStatus, regionLink, spotLink } from './map-data.js';
+import { mapArtwork, regions, regionStatus, regionLink, spotLink, completeMapAvailability } from './map-data.js';
 import { createUnitLocator } from './map-locator.js';
 const detail = document.querySelector('#unit-detail'),
   status = document.querySelector('#date-status'),
@@ -28,7 +28,7 @@ let chosen = null,
   revision = 0;
 function unitStatus(key) {
   const r = regions.find(x=>x.key===key);
-  return {facility:'Property facility — not a lodging reservation',available:'Available for selected dates',unavailable:'Unavailable for selected dates',unknown:'Availability not checked'}[regionStatus(r,availability)];
+  return {facility:'Property facility — not a lodging reservation',available:'Available for selected dates',unavailable:'Blocked — unavailable for selected dates',unknown:'Availability not verified'}[regionStatus(r,availability)];
 }
 const hover = document.querySelector('#map-hover');
 let hovering = null;
@@ -51,7 +51,7 @@ function fillCard(parent,region,interactive=false){
     const a=document.createElement('a'); a.href=spotLink(region.key,...currentDates()); a.textContent=region.kind==='area'?'More information':'View accommodation details';
     body.append(document.createElement('br'),a);
     if(region.kind!=='area'){
-      const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent='Check Availability in Peek';body.append(document.createElement('br'),book);
+      const book=document.createElement('a');book.href='https://book.peek.com/s/30e24e44-8db0-4700-8b3c-3335150a776c/zlBBM';book.textContent=regionStatus(region,availability)==='unavailable'?'Check other dates or sites in Peek':'Check Availability in Peek';body.append(document.createElement('br'),book);
     }
   }
   const visuals=document.createElement('div');visuals.className='map-card-visuals';
@@ -85,10 +85,10 @@ function render() {
     b.setAttribute('aria-label',unit.label+' · '+(unit.type||unit.detail)+' · '+unitStatus(unit.key));
     b.setAttribute('aria-pressed',String(chosen?.key===unit.key));
   }
-  const count = units.filter((u) => availability?.[u.key]).length;
+  const count = units.filter((u) => availability?.[u.key]===true).length;
   document.querySelector('#summary').textContent = availability
-    ? count + ' of ' + units.length + ' available'
-    : 'Availability unknown';
+    ? count + ' of ' + units.length + ' available · ' + (units.length-count) + ' blocked'
+    : 'Availability not verified';
   picker.replaceChildren(new Option('Choose a spot', ''));
   for (const unit of [...regions].sort(
     (a, b) => Number(availability?.[b.key] || 0) - Number(availability?.[a.key] || 0),
@@ -105,6 +105,13 @@ function render() {
   if(hovering) fillCard(hover,hovering);
 }
 const overlay=document.querySelector('#map-overlay');
+const svgNode=(tag,attributes)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attributes))n.setAttribute(key,value);return n;};
+// A red hatch distinguishes blocked units even without relying on colour alone.
+const defs=svgNode('defs',{}), blocked=svgNode('pattern',{id:'map-blocked-pattern',width:'12',height:'12',patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+blocked.append(svgNode('rect',{width:'12',height:'12',fill:'#c52c2c','fill-opacity':'.65'}),svgNode('rect',{x:'1.25',width:'3.5',height:'12',fill:'#770f13'}));
+defs.append(blocked);overlay.append(defs);
+document.querySelector('#summary').setAttribute('aria-live','polite');
+document.querySelector('.unavailable-key').textContent='▧ Blocked / unavailable';
 const art=document.querySelector('#camp-art');
 art.addEventListener('error',()=>{overlay.hidden=true;status.textContent='Map image could not load. Choose a spot from the list.';});
 art.src=mapArtwork;
@@ -114,6 +121,7 @@ for(const region of regions){
   path.setAttribute('tabindex','0');
   path.setAttribute('role','button');
   path.setAttribute('class','map-region');
+  path.dataset.unit=region.key;
   path.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')showHover(region,path);});
   path.addEventListener('pointerleave',hideHover);
   path.addEventListener('focus',()=>{if(path.matches(':focus-visible'))showHover(region,path);});
@@ -207,17 +215,14 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await fetch('/api/availability?' + new URLSearchParams({ start, end }), {
       signal: AbortSignal.timeout(12000),
+      cache: 'no-store',
     });
     if (!response.ok) throw new Error('unavailable');
     const result = await response.json();
-    if (
-      result.start !== start ||
-      result.end !== end ||
-      !units.every((u) => typeof result.units?.[u.key] === 'boolean')
-    )
-      throw new Error('incomplete');
+    const verified=completeMapAvailability(result,start,end);
+    if(!verified)throw new Error('incomplete');
     if (rev !== revision) return;
-    availability = result.units;
+    availability = verified;
     status.textContent = 'Showing ' + start + ' to ' + end + '. No reservation is confirmed.';
     const share=new URL(location.href);share.searchParams.set('start',start);share.searchParams.set('end',end);history.replaceState(null,'',share);
     render();

@@ -21,3 +21,4 @@ jobs:
           node scripts/staff-pos-browser.mjs
           node scripts/booking-search-browser.mjs
           node scripts/guest-bright-review-browser.mjs
+          node scripts/map-blocked-browser.mjs
