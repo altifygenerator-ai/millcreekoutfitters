@@ -20,7 +20,7 @@
       <section class="signin">
         <form id="login" method="post" action="/api/session">
           <h1>Staff sign-in</h1>
-          <p>Read-only preview for owners and managers.</p>
+          <p>Front desk access for owners and managers. Reservation changes are available only after activation.</p>
           <label>Email<input type="email" name="email" required autocomplete="username" /></label
           ><label
             >Password<input type="password" name="password" required autocomplete="current-password"
@@ -79,6 +79,9 @@
               <table id="calendar-table"><thead><tr></tr></thead><tbody></tbody></table>
             </div>
             <p id="calendar-detail" role="status"></p>
+            <button id="calendar-arrive" type="button" hidden>Record lodging check-in</button>
+            <button id="calendar-complete" type="button" hidden>Complete lodging reservation</button>
+            <p id="calendar-arrival-status" role="status"></p>
           </div>
         </details>
         <details id="migration-panel">
@@ -114,6 +117,32 @@
               <table id="migration-rates"><thead><tr><th>Product</th><th>Duration</th><th>Option</th><th>Price</th><th>Deposit as captured</th><th>Review</th></tr></thead><tbody></tbody></table>
             </div>
           </div>
+        </details>
+        <details id="content-panel">
+          <summary>Website copy drafts</summary>
+          <p>Edit the heading and opening paragraph. Save for review only; the guest site stays unchanged.</p>
+          <label>Page <select id="content-page"></select></label>
+          <button id="content-load" type="button" disabled>Load draft</button>
+          <p id="content-status" role="status"></p>
+          <div id="content-editor" hidden>
+            <h3>Current site copy</h3>
+            <p id="content-baseline-headline"></p><p id="content-baseline-intro"></p>
+            <form id="content-form">
+              <label>Headline <input name="headline" required maxlength="180"></label>
+              <label>Opening paragraph <textarea name="intro" required maxlength="1200" rows="5"></textarea></label>
+              <h3>Draft preview (text only)</h3>
+              <h4 id="content-preview-heading"></h4><p id="content-preview-intro"></p>
+              <button type="submit" id="content-save" disabled>Save draft for review</button>
+            </form>
+          </div>
+        </details>
+        <details id="pos-panel">
+          <summary>Store cart review</summary>
+          <p>Use reviewed store stock and prices to check a cart before payment. This panel does not record a sale, reserve stock or charge a card.</p>
+          <button id="pos-load" type="button" disabled>Load reviewed catalog</button>
+          <p id="pos-status" role="status"></p>
+          <div class="import-table"><table id="pos-table"><thead><tr><th>SKU</th><th>Item</th><th>Price</th><th>In stock</th><th>Tax</th><th>Quantity</th></tr></thead><tbody></tbody></table></div>
+          <p id="pos-total" role="status"></p>
         </details>
         <details id="totals-panel">
           <summary>Reservation and store totals</summary>
