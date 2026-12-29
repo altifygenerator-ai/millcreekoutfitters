@@ -40,7 +40,8 @@ try{
    if(route==='/lodging')assert.match(await page.locator('.guest-card-grid article img').first().getAttribute('src'),/deluxe-double-queen-example/);
    if(route==='/about-the-property'){
     assert.equal(await page.locator('.amenity-grid article').count(),5);
-    assert.ok(await page.locator('.guest-map-art').isVisible());
+    const mapArt=page.locator('.guest-map-art');await mapArt.scrollIntoViewIfNeeded();await mapArt.waitFor({state:'visible'});
+    assert.equal(await mapArt.evaluate(e=>e.closest('a').getAttribute('href')),'/#stay');
     assert.match(await page.locator('.amenity-supply').innerText(),/Fuel, ice, beer, firewood and propane/);
     assert.equal(await page.locator('.amenity-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),width===390?1:2);
    }
