@@ -36,6 +36,15 @@ try{
     else if(b.split)assert.ok(b.photo.right<=b.title.left);
     else assert.ok(b.photo.top>b.title.bottom);
     if(!b.split||width===390)assert.ok(b.photo.width>=b.width-20);
+    const color=await page.evaluate(()=>({
+      strip:getComputedStyle(document.querySelector('.contact-strip')).backgroundColor,
+      primary:getComputedStyle(document.querySelector('.mast .button')).backgroundColor,
+      primaryText:getComputedStyle(document.querySelector('.mast .button')).color,
+      cabins:getComputedStyle(document.querySelector('.hero .outline')).backgroundColor,
+      cabinsText:getComputedStyle(document.querySelector('.hero .outline')).color,
+      reserve:getComputedStyle(document.querySelector('.reserve')).backgroundColor
+    }));
+    assert.deepEqual(color,{strip:'rgb(192, 57, 43)',primary:'rgb(192, 57, 43)',primaryText:'rgb(255, 255, 255)',cabins:'rgb(107, 212, 235)',cabinsText:'rgb(37, 37, 37)',reserve:'rgb(243, 244, 245)'});
     const video=page.locator('#hero-video'),toggle=page.locator('#hero-video-toggle');
     assert.equal(await video.evaluate(v=>v.muted&&v.playsInline&&v.loop),true);
     if(width===390){
@@ -78,10 +87,22 @@ try{
    assert.equal(await page.locator('h1').count(),1,path);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' legacy overflow '+width);
    assert.equal(await page.locator('.policy-footer a').count(),4,path);
+   assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)',path+' white canvas');
+   assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).color),'rgb(37, 37, 37)',path+' graphite text');
+   assert.equal(await page.locator('footer').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(37, 37, 37)',path+' graphite footer');
+   const button=page.locator('header .button').first();
+   assert.ok(await button.count(),path+' booking action');
+   assert.equal(await button.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(192, 57, 43)',path+' original red booking action');
+   assert.equal(await button.evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)',path+' white CTA text');
   }
+  await page.goto(origin+'/book.html');
+  assert.equal(await page.locator('#booking-form').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(243, 244, 245)');
+  await page.goto(origin+'/spot.html?unit=cabin-a');
+  assert.equal(await page.locator('.spot-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await page.locator('.spot-header .button').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(192, 57, 43)');
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto(origin+'/');
   assert.equal(await page.locator('#hero-video').getAttribute('src'),null);
   assert.equal(await page.locator('#hero-video-toggle').getAttribute('aria-label'),'Play Mill Creek video');
-  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: 38 original routes plus fourteen detailed checks, white headers, separate hero, silent playback, pause and reduced motion, original map, cabin interiors and booking destinations.');
+  assert.deepEqual(errors,[]);await page.close();console.log('Bright guest layout passed at '+width+'px: 38 original routes plus fourteen detailed checks, white headers and original red/cyan palette, separate hero, silent playback, pause and reduced motion, original map, cabin interiors and booking destinations.');
  }
 }finally{await browser?.close();await new Promise(r=>srv.close(r));}
