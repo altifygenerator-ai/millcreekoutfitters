@@ -1,3 +1,5 @@
+import {setPosSession,resetPosReview} from './staff-pos.js';
+import { setContentSession, resetContentDrafts } from './content-draft.js';
 import { setCalendarSession, resetOperationsCalendar } from './operations-calendar.js';
 import { setMigrationSession, resetMigrationReview } from './migration-review.js';
 const login = document.querySelector('#login'),
@@ -23,6 +25,8 @@ function reset() {
   clearSchedule();
   resetMigrationReview();
   resetOperationsCalendar();
+  resetContentDrafts();
+  resetPosReview();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -103,6 +107,8 @@ login.addEventListener('submit', async (e) => {
     showSchedule(info.schedule);
     setMigrationSession(accessToken);
     setCalendarSession(accessToken);
+    setContentSession(accessToken);
+    setPosSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;
