@@ -1009,3 +1009,17 @@ summary {
  .heritage-preview .guest-page-intro>img {height:min(250px,65vw);}
  .heritage-preview .guest-page-intro p:not(.kicker) {font-size:18px;}
 }
+
+/* Exact selected-date map status. Red hatching remains visible while inspecting a blocked unit. */
+#map-overlay .map-region[data-status="unavailable"],
+#map-overlay .map-region[data-status="unavailable"]:hover,
+#map-overlay .map-region[data-status="unavailable"]:focus-visible,
+#map-overlay .map-region[data-status="unavailable"][aria-pressed="true"] {
+ fill:url(#map-blocked-pattern);stroke:#8a171b;stroke-width:3.5;
+}
+#map-overlay .map-region[data-status="unavailable"]:focus-visible,
+#map-overlay .map-region[data-status="unavailable"][aria-pressed="true"] {
+ stroke:#481014;stroke-width:5;filter:drop-shadow(0 0 2px #fff);
+}
+#stay .unavailable-key {color:#8a171b;font-weight:700;}
+#stay #summary {font-weight:700;}
