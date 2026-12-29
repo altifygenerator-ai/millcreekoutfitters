@@ -1,3 +1,4 @@
+import { resetPresentationDrafts,setPresentationSession } from './content-presentation.js';
 import { INTRO_PAGES } from './content-intro-baseline.js';
 const by=id=>document.getElementById(id);
 const panel=by('content-panel'), selector=by('content-page'), load=by('content-load'), status=by('content-status'),
@@ -17,9 +18,9 @@ function clearEditor(){
   by('content-baseline-headline').textContent='';by('content-baseline-intro').textContent='';preview();buttons();
 }
 export function resetContentDrafts(){
-  epoch++;token='';busy=false;clearEditor();status.textContent='';selector.selectedIndex=0;panel.open=false;buttons();
+  resetPresentationDrafts();epoch++;token='';busy=false;clearEditor();status.textContent='';selector.selectedIndex=0;panel.open=false;buttons();
 }
-export function setContentSession(value){resetContentDrafts();token=value;buttons();}
+export function setContentSession(value){resetContentDrafts();token=value;setPresentationSession(value);buttons();}
 function render(result){
   if(result?.page!==selector.value||typeof result.baseline?.headline!=='string'||typeof result.baseline?.intro!=='string'||!('draft' in result))throw Error('Unexpected page');
   record={page:result.page,revision:result.draft?.revision??null,headline:result.draft?.headline??result.baseline.headline,intro:result.draft?.intro??result.baseline.intro};

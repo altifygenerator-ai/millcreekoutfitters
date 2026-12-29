@@ -61,3 +61,10 @@
 @media(min-width:901px) and (max-width:1120px){.area-guide .area-nav{gap:12px}.area-guide .area-nav nav{gap:8px 12px}.area-guide .area-nav nav a{font-size:.9rem}}
 .area-guide .area-blog-grid h2 a{text-decoration:none}
 .area-guide .area-blog-grid h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* Match the brighter Mill Creek guest header while retaining guide page layouts. */
+.area-guide .area-header{background:#fff;color:#132923;border-bottom:1px solid #e0e4db}
+.area-guide .area-nav nav a,.area-guide .area-phone{color:#132923}
+.area-guide .area-nav nav a[aria-current=page]{color:#806018}
+.area-guide .area-end{background:#f7f5ef}
+@media(max-width:900px){.area-guide .area-nav nav{border-top:1px solid #e0e4db}}

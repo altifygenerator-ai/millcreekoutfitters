@@ -1,5 +1,6 @@
 import { config, staffIdentity, serviceHeaders, respond } from '../lib/supabase.js';
 import { challengeConfig } from '../lib/challenge.js';
+import { presentationDraft } from '../lib/content-presentation-draft.js';
 import { INTRO_PAGES } from '../public/content-intro-baseline.js';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -17,6 +18,7 @@ export default async function handler(req,res){
     const staff=await staffIdentity(cfg,token);
     if(!staff)return respond(res,401,{error:'Unauthorized'});
     const input=req.method==='GET'?req.query:req.body;
+    if(input?.scope==='presentation')return await presentationDraft(req,res,cfg,staff);
     if(!exact(input,req.method==='GET'?'page':'expectedRevision,headline,intro,page')||typeof input.page!=='string'||!Object.hasOwn(INTRO_PAGES,input.page))
       return respond(res,400,{error:'Select a supported website page'});
     const base=INTRO_PAGES[input.page];
