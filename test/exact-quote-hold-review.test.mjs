@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
+import {durableFixtureStore} from '../lib/stripe-durable-store-review.mjs';
+import {nativeLodgingFixtureReader} from '../lib/stripe-native-snapshot-review.mjs';
 import {PGlite} from '@electric-sql/pglite';
 import {btree_gist} from '@electric-sql/pglite/contrib/btree_gist';
 import {inspectExactRateSource,fingerprintExactRatePlan,prepareExactOptionQuoteReview,verifyExactOptionQuoteReview} from '../lib/exact-option-quote-review.mjs';
@@ -29,6 +31,8 @@ test('persist exact reviewed quote and isolated native lodging hold',async ctx=>
   await assert.rejects(db.exec(sql),/empty disposable quote fixture required/);
   await db.exec("begin;set local mco.disposable_exact_hold='isolated-fixture-only';");
   await db.exec(sql);
+  await db.exec("set local mco.stripe_durable_fixture='isolated-db-only';");
+  await db.exec(fs.readFileSync("docs/sql/stripe-durable-store-review.sql","utf8"));
   await db.query("insert into auth.users values($1),($2),($3)",[owner,manager,employee]);
   await db.query("insert into public.mc_staff values($1,'owner',true),($2,'manager',true),($3,'employee',true)",[owner,manager,employee]);
   await db.query("insert into public.mc_customers(id,name,email) values($1,'Fixture','fixture@example.invalid')",[customer]);
@@ -87,6 +91,66 @@ test('persist exact reviewed quote and isolated native lodging hold',async ctx=>
    assert.equal(await count('public.mc_bookings'),1);assert.equal(await count('mco_quote_review.binding'),1);
   });
   await db.exec('commit');
+  await ctx.test('durable checkout reads native quote, allocation, ownership and ledger; 15m hold refuses Checkout',async()=>{
+   const reader=nativeLodgingFixtureReader({fixtureOnly:true}),clock=()=>Math.floor(Date.now()/1000);
+   const store=durableFixtureStore({db,loadSnapshot:reader,clock,fixtureOnly:true});
+   const attemptId=randomUUID(),accountId='acct_fixture',expiresAt=clock()+1950;
+   const request={bookingId:booking,attemptId,accountId,purpose:'deposit',expiresAt,integrationIdentifier:'mco-booking-sandbox-AbCdEfGh'};
+   const read=()=>db.transaction(t=>reader(t,{bookingId:booking,attemptId}));
+   const original=(await q('select hold_until from public.mc_bookings where id=$1',[booking])).hold_until;
+   const snap=await read();
+   assert.ok(snap);assert.equal(snap.termsHash,quote.quoteHash);assert.equal(snap.booking.deposit_cents,3010);
+   assert.equal(await store.prepare(request),null);
+   assert.equal(await count('mco_stripe_review.attempts'),0);
+   // Explicit synthetic long-window scenario, NOT an approved operational policy.
+   // No application code extends a hold. Restore the original test rows afterwards.
+   const longer=new Date((expiresAt+120)*1000);
+   await db.transaction(async t=>{
+    await t.query('update public.mc_bookings set hold_until=$2 where id=$1',[booking,longer]);
+    await t.query('update mco_quote_review.binding set expires_at=$2 where booking_id=$1',[booking,longer]);
+   });
+   const a=await store.prepare(request);assert.equal(a.amount_cents,3010);
+   assert.equal((await store.reserveCreate({accountId,attemptId})).status,'creating');
+   assert.equal((await store.bindSession({accountId,attemptId,requestHash:a.requestHash,sessionId:'cs_test_native_fixture'})).status,'open');
+   // Any linked external provenance or actual local payment prevents eligibility.
+   const importId=randomUUID();
+   await db.query("insert into public.mc_import_records(id,provider,entity_kind,external_id,payload,local_id) values($1,'peek','booking','fixture-native-conflict','{}',$2)",[importId,booking]);
+   assert.equal(await read(),null);
+   await db.query('delete from public.mc_import_records where id=$1',[importId]);
+   const paymentId=randomUUID();
+   await db.query("insert into public.mc_payments(id,booking_id,provider,external_id,amount_cents,state) values($1,$2,'stripe','pi_native_conflict',3010,'pending')",[paymentId,booking]);
+   assert.equal(await read(),null);
+   await db.query('delete from public.mc_payments where id=$1',[paymentId]);
+   await db.query('update public.mc_resources set active=false where id=$1',[room]);
+   assert.equal(await read(),null);
+   await db.query('update public.mc_resources set active=true where id=$1',[room]);
+   await db.query('update public.mc_bookings set deposit_cents=7000 where id=$1',[booking]);
+   assert.equal(await read(),null);
+   await db.query('update public.mc_bookings set deposit_cents=3010 where id=$1',[booking]);
+   assert.equal((await store.loadEventReview({accountId,attemptId,eventId:'evt_native',sessionId:'cs_test_native_fixture'})).snapshot.termsHash,quote.quoteHash);
+   const saleId=(await q("insert into public.mc_sales(state) values('draft') returning id")).id;
+   const unrelated=(await q("insert into public.mc_payments(sale_id,provider,external_id,amount_cents,state) values($1,'stripe','pi_native',3010,'pending') returning id",[saleId])).id;
+   const observation={accountId,attemptId,eventId:'evt_conflicting_native',sessionId:'cs_test_native_fixture',type:'checkout.session.completed',decision:'sandbox-settlement-review',chargeId:'ch_native',
+    paymentCandidate:{provider:'stripe',external_id:'pi_native',booking_id:booking,amount_cents:3010}};
+   assert.equal((await store.recordReview(observation)).persisted,false);
+   assert.equal(await count('mco_stripe_review.candidates'),0);
+   await db.query('delete from public.mc_payments where id=$1',[unrelated]);
+   await db.query('delete from public.mc_sales where id=$1',[saleId]);
+   const saved=await store.recordReview({accountId,attemptId,eventId:'evt_native',sessionId:'cs_test_native_fixture',type:'checkout.session.completed',decision:'sandbox-settlement-review',chargeId:'ch_native',
+    paymentCandidate:{provider:'stripe',external_id:'pi_native',booking_id:booking,amount_cents:3010}});
+   assert.equal(saved.persisted,true);
+   assert.equal(await count('mco_stripe_review.candidates'),1);
+   assert.equal(await count('public.mc_payments'),0);
+   assert.equal(await count('public.mc_outbox'),0);
+   assert.equal((await q('select state from public.mc_bookings where id=$1',[booking])).state,'held');
+   await db.transaction(async t=>{
+    await t.query('delete from mco_stripe_review.candidates where attempt_id=$1',[attemptId]);
+    await t.query('delete from mco_stripe_review.receipts where attempt_id=$1',[attemptId]);
+    await t.query('delete from mco_stripe_review.attempts where id=$1',[attemptId]);
+    await t.query('update public.mc_bookings set hold_until=$2 where id=$1',[booking,original]);
+    await t.query('update mco_quote_review.binding set expires_at=$2 where booking_id=$1',[booking,original]);
+   });
+  });
   await ctx.test('persisted snapshot survives commit, exact retry cannot extend expiry',async()=>{
    await db.exec("begin;set local mco.disposable_exact_hold='isolated-fixture-only';");
    const stored=await q('select * from mco_quote_review.binding where quote_id=$1',[id]);
