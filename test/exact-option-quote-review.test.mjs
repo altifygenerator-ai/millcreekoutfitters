@@ -205,3 +205,61 @@ test('external ownership and unsupported runtime context cannot produce a candid
  const f=fixture();f.context.importMatches=1;expectBlocked(f,'isolated-native-review-context-required');
  f.context.importMatches=0;f.context.mode='live';expectBlocked(f,'isolated-native-review-context-required');
 });
+
+import {accountingMappingHash,prepareAccountingReview} from '../lib/accounting-review.mjs';
+function mappedAccounting(f){
+ const q=reviewed(f);
+ const map={version:'fixture-accounting-v1',planHash:q.snapshot.planHash,companyId:'fixture-company',merchantId:'acct_fixture',currency:'USD',
+  products:[{ruleId:'room',category:'cabin',itemName:'Cabins - fixture room',qboItemId:'cabin-1'},
+   {ruleId:'permit',category:'addon',itemName:'Lodging permit',qboItemId:'addon-1'},
+   {ruleId:'ride',category:'utv_rental',itemName:'UTV Rentals - fixture vehicle',qboItemId:'ride-1'}],
+  taxes:[{taxId:'tax-a',kind:'sales',rateBps:750,stripeRateId:'txr_fixture_sales',qboTaxCode:'sales-1'},
+   {taxId:'tax-b',kind:'lodging',rateBps:125,stripeRateId:'txr_fixture_lodging',qboTaxCode:'lodging-1'}]};
+ const sign=()=>{map.approval={reference:'synthetic-review',mappingHash:accountingMappingHash(map)};};
+ sign();return {q,map,sign,input:()=>({quote:q,quoteInput:f,mapping:map,payment:{purpose:'full',amountCents:q.snapshot.totals.totalCents,netPaidCents:0}})};
+}
+test('accounting review retains exact named products and separate taxes, total ties to immutable quote',()=>{
+ const f=fixture();f.selections.push(sel('line-j','ride',labels.ride,{startsAt:TSTART,endsAt:TEND,participants:2,allocations:[{resourceId:'ride-a',requirementIndex:0,guests:2}]}));
+ const a=mappedAccounting(f),r=prepareAccountingReview(a.input());
+ assert.equal(r.decision,'accounting-review');assert.equal(r.invoice.totals.subtotalCents,21148);
+ assert.equal(r.invoice.totals.salesTaxCents,1586);assert.equal(r.invoice.totals.lodgingTaxCents,154);
+ assert.equal(r.invoice.totals.totalCents,22888);
+ assert.deepEqual(r.checkout.line_items.map(x=>x.price_data.product_data.name),['Cabins - fixture room','UTV Rentals - fixture vehicle']);
+ assert.deepEqual(r.checkout.line_items[0].tax_rates,['txr_fixture_sales','txr_fixture_lodging']);
+ assert.deepEqual(r.checkout.line_items[1].tax_rates,['txr_fixture_sales']);
+ assert.equal(r.checkout.expectedTaxCents,1740);assert.equal(r.invoice.totals.securityDepositCents,5000);
+ assert.equal(r.providerCalls,0);assert.equal(r.automaticWrites,false);
+});
+test('partial deposit/balance review preserves invoice without guessing recognition or tax allocation',()=>{
+ const a=mappedAccounting(fixture());const input=a.input();
+ input.payment={purpose:'deposit',amountCents:a.q.snapshot.totals.bookingDepositCents,netPaidCents:0};
+ const d=prepareAccountingReview(input);assert.equal(d.decision,'accounting-review');assert.equal(d.checkout,null);
+ assert.equal(d.reviewReason,'deposit-recognition-and-tax-allocation-require-approved-policy');
+ input.payment={purpose:'balance',amountCents:a.q.snapshot.totals.balanceAfterBookingDepositCents,netPaidCents:a.q.snapshot.totals.bookingDepositCents};
+ const b=prepareAccountingReview(input);assert.equal(b.decision,'accounting-review');assert.equal(b.checkout,null);assert.equal(b.invoiceHash,d.invoiceHash);
+ input.payment.amountCents++;assert.equal(prepareAccountingReview(input).decision,'blocked');
+});
+test('accounting refuses stale/tampered mapping, unmapped item/tax, incorrect category and quote drift',()=>{
+ for(const mutate of [
+  a=>a.map.products[0].itemName='Changed without approval',
+  a=>{a.map.products[0].category='rv';a.sign()},
+  a=>{a.map.taxes.pop();a.sign()},
+  a=>{a.map.taxes[0].rateBps=1;a.sign()},
+  a=>{a.map.products.splice(0,1);a.sign()},
+  a=>{a.map.taxes[1].stripeRateId=a.map.taxes[0].stripeRateId;a.sign()},
+  a=>{a.map.planHash='0'.repeat(64);a.sign()}
+ ]){const a=mappedAccounting(fixture());mutate(a);assert.equal(prepareAccountingReview(a.input()).decision,'blocked');}
+ const f=fixture(),a=mappedAccounting(f);f.plan.terms.reference='changed';assert.equal(prepareAccountingReview(a.input()).decision,'blocked');
+});
+import {reviewRefundAllocation} from '../lib/accounting-review.mjs';
+test('explicit refunds retain original product and separate tax allocations and reject repeats/over-refunds',()=>{
+ const a=mappedAccounting(fixture());const r=prepareAccountingReview(a.input());const id=r.invoice.lines[0].lineId;
+ const refund={id:'fixture-refund',amountCents:1075,lines:[{lineId:id,baseCents:1000,taxes:[{taxId:'tax-a',cents:75}]}]};
+ const proof={invoice:r.invoice,invoiceHash:r.invoiceHash,refund,priorRefunds:[],capturedCents:r.invoice.totals.totalCents};
+ assert.equal(reviewRefundAllocation(proof).decision,'refund-allocation-review');
+ assert.equal(reviewRefundAllocation({...proof,priorRefunds:[refund]}).decision,'blocked');
+ assert.equal(reviewRefundAllocation({...proof,capturedCents:1000}).decision,'blocked');
+ assert.equal(reviewRefundAllocation({...proof,refund:{...refund,amountCents:1076}}).decision,'blocked');
+ assert.equal(reviewRefundAllocation({...proof,refund:{...refund,amountCents:99999,lines:[{lineId:id,baseCents:99999,taxes:[]}]}}).decision,'blocked');
+ assert.equal(reviewRefundAllocation({...proof,refund:{...refund,lines:[{lineId:id,baseCents:1000,taxes:[{taxId:'tax-b',cents:99999}]}]}}).decision,'blocked');
+});
