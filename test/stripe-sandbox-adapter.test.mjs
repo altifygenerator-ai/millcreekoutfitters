@@ -98,3 +98,85 @@ test('failure and expired events record review, never collect more money',async(
   assert.equal(calls.at(-1)[0],'record');
  }
 });
+
+test('persistent fixture attempt and receipt survive database restart; provider create only once',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {mkdtemp,readFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {durableFixtureStore}=await import('../lib/stripe-durable-store-review.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'mco-stripe-fixture-'));
+ let db=new PGlite(dir);
+ const f=fixture();
+ const fakeClient={webhooks:real.webhooks,accounts:{retrieve:async()=>({object:'account',id:accountId})},
+  checkout:{sessions:{create:async()=>{f.calls.push(['create']);return {...session,status:'open',payment_status:'unpaid',url:'https://checkout.stripe.com/c/pay/cs_test_fixture'};},
+   retrieve:async()=>session}},paymentIntents:{retrieve:async()=>intent},charges:{retrieve:async()=>charge}};
+ const settings=()=>({db,loadSnapshot:async()=>({...snapshot,existingPayment:null}),clock:()=>now,fixtureOnly:true});
+ const adapter=store=>sandboxAdapter({env,store,clientFactory:()=>fakeClient,clock:()=>now});
+ try{
+  await db.exec("set mco.stripe_durable_fixture='isolated-db-only';");
+  await db.exec(await readFile(new URL('../docs/sql/stripe-durable-store-review.sql',import.meta.url),'utf8'));
+  let store=durableFixtureStore(settings());
+  const prepared=await store.prepare({accountId,bookingId,attemptId,purpose:'deposit',expiresAt:attempt.expiresAt,integrationIdentifier:attempt.integrationIdentifier});
+  assert.equal(prepared.requestHash,attempt.requestHash);
+  const outcomes=await Promise.all([adapter(store).createCheckout(attemptId),adapter(store).createCheckout(attemptId)]);
+  assert.equal(outcomes.filter(x=>x.decision==='sandbox-session-bound').length,1);
+  assert.equal(f.calls.filter(x=>x[0]==='create').length,1);
+  await db.close();db=new PGlite(dir);store=durableFixtureStore(settings());
+  assert.equal((await adapter(store).createCheckout(attemptId)).url,undefined);
+  assert.equal(f.calls.filter(x=>x[0]==='create').length,1);
+  const s=signature();
+  assert.equal((await adapter(store).reviewWebhook(s.raw,s.signature)).decision,'sandbox-settlement-review');
+  await db.close();db=new PGlite(dir);store=durableFixtureStore(settings());
+  assert.equal((await adapter(store).reviewWebhook(s.raw,s.signature)).decision,'duplicate-event-no-op');
+  const e=signature({...event,id:'evt_other'});
+  assert.notEqual((await adapter(store).reviewWebhook(e.raw,e.signature)).decision,'sandbox-settlement-review');
+  assert.equal((await db.query('select count(*)::int n from mco_stripe_review.candidates')).rows[0].n,1);
+  assert.equal((await db.query('select count(*)::int n from mco_stripe_review.receipts')).rows[0].n,2);
+ }finally{await db.close();await rm(dir,{recursive:true,force:true});}
+});
+test('durable fixture fails closed on changed hold, wrong account and ambiguous creation',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {readFile}=await import('node:fs/promises');
+ const {durableFixtureStore}=await import('../lib/stripe-durable-store-review.mjs');
+ const db=new PGlite();
+ let current={...snapshot,existingPayment:null};
+ const settings={db,loadSnapshot:async()=>current,clock:()=>now,fixtureOnly:true};
+ try{
+  const sql=await readFile(new URL('../docs/sql/stripe-durable-store-review.sql',import.meta.url),'utf8');
+  await assert.rejects(db.exec(sql),/isolated database required/);
+  await db.exec("set mco.stripe_durable_fixture='isolated-db-only';");await db.exec(sql);
+  const store=durableFixtureStore(settings);
+  const input={accountId,bookingId,attemptId,purpose:'deposit',expiresAt:attempt.expiresAt,integrationIdentifier:attempt.integrationIdentifier};
+  assert.equal(await store.prepare({...input,accountId:'acct_other'}),null);
+  assert.ok(await store.prepare(input));
+  assert.equal(await store.prepare({...input,attemptId:'33333333-3333-4333-8333-333333333333'}),null);
+  assert.equal((await store.reserveCreate({accountId,attemptId})).status,'creating');
+  // Simulate provider timeout / worker crash after commit.
+  assert.equal(await durableFixtureStore(settings).reserveCreate({accountId,attemptId}),null);
+  current={...current,allocationHash:'c'.repeat(64)};
+  assert.equal(await store.bindSession({accountId,attemptId,requestHash:attempt.requestHash,sessionId:session.id}),null);
+  const r=(await db.query('select status,session_id from mco_stripe_review.attempts')).rows[0];
+  assert.deepEqual(r,{status:'manual_review',session_id:session.id});
+ }finally{await db.close();}
+});
+test('persistent receipt rechecks snapshot after provider read and does not admit stale candidate',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {readFile}=await import('node:fs/promises');
+ const {durableFixtureStore}=await import('../lib/stripe-durable-store-review.mjs');
+ const db=new PGlite();let current={...snapshot,existingPayment:null};
+ try{
+  await db.exec("set mco.stripe_durable_fixture='isolated-db-only';");
+  await db.exec(await readFile(new URL('../docs/sql/stripe-durable-store-review.sql',import.meta.url),'utf8'));
+  const store=durableFixtureStore({db,loadSnapshot:async()=>current,clock:()=>now,fixtureOnly:true});
+  await store.prepare({accountId,bookingId,attemptId,purpose:'deposit',expiresAt:attempt.expiresAt,integrationIdentifier:attempt.integrationIdentifier});
+  await store.reserveCreate({accountId,attemptId});
+  await store.bindSession({accountId,attemptId,requestHash:attempt.requestHash,sessionId:session.id});
+  assert.equal((await store.loadEventReview({accountId,attemptId,sessionId:session.id,eventId:event.id})).lookupsComplete,true);
+  current={...current,nativeOwnershipVerified:false};
+  const saved=await store.recordReview({accountId,attemptId,eventId:event.id,sessionId:session.id,type:event.type,decision:'sandbox-settlement-review',
+    chargeId:charge.id,paymentCandidate:{provider:'stripe',external_id:intent.id,booking_id:bookingId,amount_cents:5000}});
+  assert.equal(saved.persisted,false);
+  assert.equal((await db.query('select count(*)::int n from mco_stripe_review.candidates')).rows[0].n,0);
+  assert.deepEqual((await db.query('select decision,reason from mco_stripe_review.receipts')).rows[0],{decision:'review-only',reason:'atomic-recheck-failed'});
+ }finally{await db.close();}
+});
