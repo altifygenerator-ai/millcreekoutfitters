@@ -57,3 +57,6 @@ try{
   await page.close();console.log('Staff copy draft fixture passed at '+width+'px: baseline, preview, save, reload, stale error, discard, page switch and reset.');
  }
 }finally{await browser?.close();await new Promise(r=>srv.close(r));}
+
+// Extend existing hosted staff-editor browser gate with the section draft fixture.
+await import('./content-section-browser.mjs');
