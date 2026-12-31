@@ -6,6 +6,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {btree_gist} from '@electric-sql/pglite/contrib/btree_gist';
 import {validateCatalog,reviewCart,reviewCashTender} from '../public/pos-cart.js';
 import handler,{posEnabled} from '../api/pos-review.js';
+import {reviewCashReceipt,cashReceiptReviewText} from '../lib/pos-receipt-review.js';
 
 const [version,owner,manager,employee,a,b,unknown]=Array.from({length:7},()=>randomUUID());
 const catalog={version,products:[{productId:a,sku:'A',name:'Fixture A',unitCents:105,stock:5,taxBps:850},
@@ -50,12 +51,14 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
  const key=randomUUID();
  let originalSale;
  const returnCash=(receipt,key,items,total,actor=manager,reason='Synthetic merchandise return')=>q('select public.mc_review_pos_cash_return($1,$2,$3,$4,$5,$6) receipt',[actor,key,receipt,JSON.stringify(items),total,reason]);
+ const readReceipt=(id,actor=manager)=>q('select public.mc_review_pos_cash_receipt($1,$2) r',[actor,id]);
  const cash=(id=key,actor=manager,ver=version,total=572,received=600,lines=cart.lines)=>q('select public.mc_review_pos_cash_sale($1,$2,$3,$4,$5,$6) receipt',[actor,id,ver,JSON.stringify(lines),total,received]);
  try{
   await db.exec('create role anon;create role authenticated;create role service_role bypassrls;create schema extensions;create schema auth;create table auth.users(id uuid primary key);set search_path=public,extensions;');
   for(const f of fs.readdirSync('supabase/migrations').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
   await db.exec(fs.readFileSync('docs/sql/staff-pos-review.sql','utf8'));
   await db.exec(fs.readFileSync('docs/sql/staff-pos-return-review.sql','utf8'));
+  await db.exec(fs.readFileSync('docs/sql/staff-pos-receipt-read-review.sql','utf8'));
   await db.query("insert into auth.users values($1),($2),($3)",[owner,manager,employee]);
   await db.query("insert into public.mc_staff values($1,'owner',true),($2,'manager',true),($3,'employee',true)",[owner,manager,employee]);
   await db.query("insert into public.mc_products(id,sku,name,price_cents,stock,tax_category) values($1,'A','Fixture A',105,5,'taxable'),($2,'B','Fixture B',230,5,'exempt'),($3,'X','Unreviewed',100,9,null)",[a,b,unknown]);
@@ -90,6 +93,23 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
    await assert.rejects(cash(randomUUID()),/price, tax or stock changed/);
    assert.equal(await cnt('public.mc_sales'),1);assert.equal(await cnt('public.mc_payments'),1);assert.equal(await cnt('public.mc_outbox'),0);
   });
+  await ctx.test('read-only original cash receipt preserves labels and exact tender evidence',async()=>{
+   const before=(await readReceipt(originalSale)).r;
+   assert.equal(before.totalCents,572);assert.equal(before.receivedCents,600);assert.equal(before.changeCents,28);assert.equal(before.netCents,572);
+   assert.equal(before.lines.find(x=>x.productId===a).name,'Fixture A');
+   assert.ok(cashReceiptReviewText(before).includes('REVIEW COPY — NOT A CUSTOMER RECEIPT'));
+   assert.ok(cashReceiptReviewText(before).includes('Net cash $5.72'));
+   assert.equal(reviewCashReceipt({...before,netCents:571}),null);
+   assert.equal(reviewCashReceipt({...before,lines:[{...before.lines[0],name:'bad\nname'},...before.lines.slice(1)]}),null);
+   for(const role of ['anon','authenticated','service_role']){
+    await db.exec('set role '+role);try{await assert.rejects(readReceipt(originalSale),/permission denied/);}finally{await db.exec('reset role');}
+   }
+   await assert.rejects(readReceipt(originalSale,employee),/staff permission/);
+   await db.query("update public.mc_products set name='New product name',sku='NEW' where id=$1",[a]);
+   assert.deepEqual((await readReceipt(originalSale)).r,before);
+   await db.query("update public.mc_products set name='Fixture A',sku='A' where id=$1",[a]);
+   assert.equal(await cnt('public.mc_outbox'),0);
+  });
   await ctx.test('offline return does not grant runtime, and failed refund quote cannot alter stock',async()=>{
    const request=[{productId:a,quantity:1,restock:true}],id=randomUUID();
    for(const role of ['anon','authenticated','service_role']){
@@ -104,6 +124,7 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
    const priorReceipt=(await q('select request_payload from public.mc_sales where id=$1',[originalSale])).request_payload;
    await db.query("update public.mc_sales set request_payload=request_payload||jsonb_build_object('pos_receipt_lines','[]'::jsonb) where id=$1",[originalSale]);
    await assert.rejects(returnCash(originalSale,id,request,114),/original reviewed receipt mismatch/);
+   await assert.rejects(readReceipt(originalSale),/original receipt or cash ledger mismatch/);
    await db.query('update public.mc_sales set request_payload=$2 where id=$1',[originalSale,JSON.stringify(priorReceipt)]);
    await assert.rejects(returnCash(originalSale,id,[{productId:a,quantity:1.1,restock:true}],114),/invalid return fields/);
    await assert.rejects(returnCash(originalSale,id,[...request,...request],228),/duplicate or missing return product/);
@@ -117,6 +138,7 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
    await db.query('update public.mc_pos_catalog_review set tax_bps=99 where product_id=$1',[a]);
    const result=(await returnCash(originalSale,id,request,114)).receipt;
    assert.equal(result.refundCents,114);
+   const partial=(await readReceipt(originalSale)).r;assert.equal(partial.refundedCents,114);assert.equal(partial.netCents,458);assert.ok(cashReceiptReviewText(partial).includes('Partially refunded'));
    assert.deepEqual((await returnCash(originalSale,id,request,114)).receipt,result);
    await assert.rejects(returnCash(originalSale,id,request,114,owner),/return key conflict/);
    await assert.rejects(returnCash(originalSale,id,request,114,manager,'Different reason'),/return key conflict/);
@@ -129,6 +151,7 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
    const finalId=randomUUID(),finalItems=[{productId:a,quantity:1,restock:true},{productId:b,quantity:1,restock:true}];
    const final=(await returnCash(originalSale,finalId,finalItems,344)).receipt;
    assert.deepEqual((await returnCash(originalSale,finalId,finalItems,344)).receipt,final);
+   const full=(await readReceipt(originalSale)).r;assert.equal(full.refundedCents,572);assert.equal(full.netCents,0);assert.ok(cashReceiptReviewText(full).includes('Fully refunded'));
    assert.equal((await q('select state from public.mc_sales where id=$1',[originalSale])).state,'refunded');
    assert.equal((await q('select state from public.mc_payments where sale_id=$1',[originalSale])).state,'refunded');
    assert.equal((await q('select stock from public.mc_products where id=$1',[a])).stock,4);
@@ -154,6 +177,7 @@ test('isolated POS cash proof uses actual sale, inventory and payment transactio
    await q('select public.mc_record_cash_refund($1,$2,$3,1,$4)',[pay,manager,randomUUID(),'Synthetic legacy adjustment']);
    const before=(await q('select stock from public.mc_products where id=$1',[a])).stock;
    await assert.rejects(returnCash(other.saleId,randomUUID(),[{productId:a,quantity:1,restock:true}],213),/unreconciled native refund/);
+   await assert.rejects(readReceipt(other.saleId),/unreconciled native refund/);
    assert.equal((await q('select stock from public.mc_products where id=$1',[a])).stock,before);
    assert.equal(await cnt('public.mc_outbox'),0);
   });

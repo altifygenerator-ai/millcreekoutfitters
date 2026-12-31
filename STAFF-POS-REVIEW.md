@@ -87,3 +87,21 @@ This test does not grant runtime permissions, migrate Supabase or enable any
 POS features; authentic staff posting and receipt delivery, live approved
 inventory/taxes, payment/provider integration and operational approvals remain
 separate.
+
+## Read-only receipt evidence (review only)
+
+New standalone cash sale evidence also freezes the item SKU and customer-facing
+name. Those fields are captured at the sale, not fetched from the mutable
+inventory catalog when a receipt is reviewed. The stable, owner/manager-only
+candidate function `mc_review_pos_cash_receipt` cross-checks each original line,
+integer subtotal and tax, cash payment, tender/change, linked item-return
+refund totals and current refunded state. A legacy refund with no matching
+return record, missing original labels or mismatched ledger fails closed.
+The separate display helper rejects malformed or unbalanced data and returns
+plain text labelled **REVIEW COPY — NOT A CUSTOMER RECEIPT**, with original
+gross, tax, tender, change, refunds and net cash. No staff IDs or customer
+data are returned. No receipt delivery, public route, live database migration,
+runtime grants or operational POS flag is added. Native and WASM disposable
+fixtures verify labels remain accurate after inventory changes, role denial
+and partial/full returns. Actual authorized receipt read/print/delivery and
+cash sale/refund posting are still required before live use.

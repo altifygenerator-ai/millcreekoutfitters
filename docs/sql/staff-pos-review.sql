@@ -92,10 +92,12 @@ begin
   perform 1 from public.mc_staff where user_id=cat.approved_by and role='owner' and active for share;
   if not found or prod.price_cents<>cat.price_cents or prod.price_cents<>item."unitCents"
     or prod.tax_category is distinct from cat.tax_category or prod.stock<item.quantity
+    or (length(btrim(prod.sku))<1 or length(prod.sku)>200) or (length(btrim(prod.name))<1 or length(prod.name)>200)
+    or prod.sku ~ '[[:cntrl:]]' or prod.name ~ '[[:cntrl:]]'
   then raise exception 'price, tax or stock changed'; end if;
   n:=prod.price_cents::bigint*item.quantity; subtotal:=subtotal+n;
   line_tax:=(n*cat.tax_bps::bigint+5000)/10000; tax:=tax+line_tax;
-  receipt_lines:=receipt_lines||jsonb_build_array(jsonb_build_object('productId',prod.id,'quantity',item.quantity,'unitCents',prod.price_cents,'taxBps',cat.tax_bps,'taxCents',line_tax));
+  receipt_lines:=receipt_lines||jsonb_build_array(jsonb_build_object('productId',prod.id,'quantity',item.quantity,'unitCents',prod.price_cents,'taxBps',cat.tax_bps,'taxCents',line_tax,'sku',prod.sku,'name',prod.name));
   lines:=lines||jsonb_build_array(jsonb_build_object('product_id',prod.id,'quantity',item.quantity));
  end loop;
  if subtotal+tax<>p_total then raise exception 'reviewed total changed'; end if;
