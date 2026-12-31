@@ -36,13 +36,19 @@ try{
   const load=page.locator('#pos-load'),qty=page.getByRole('spinbutton',{name:'Quantity for Fixture only'}),tot=page.locator('#pos-total');
   await load.click();await page.getByText('Reviewed catalog loaded. This is not a recorded sale.').waitFor();
   await qty.fill('3');assert.equal(await tot.textContent(),'Subtotal $3.15 · Tax $0.27 · Total $3.42');
+  const tender=page.getByLabel('Cash tender (review only)'),tenderResult=page.locator('#pos-cash-result');
+  await tender.fill('5');assert.equal(await tenderResult.textContent(),'Change $1.58. Calculator only. No payment is recorded.');
+  await tender.fill('2.25');assert.equal(await tenderResult.textContent(),'Amount still due $1.17. Calculator only. No payment is recorded.');
+  await tender.fill('3.421');assert.equal(await tenderResult.textContent(),'Enter a dollar amount with no more than two decimal places.');
+  await tender.fill('3.42');assert.equal(await tenderResult.textContent(),'Change $0.00. Calculator only. No payment is recorded.');
   await qty.fill('6');assert.equal(await tot.textContent(),'Enter valid quantities within stock.');
+  assert.equal(await tender.isVisible(),false);assert.equal(await tender.inputValue(),'');
   assert.deepEqual(requests,['GET']);
   deny=true;await load.click();await page.getByText('Verified catalog unavailable. No sale or payment has been recorded.').waitFor();
-  assert.equal(await qty.count(),0);assert.equal(await tot.textContent(),'');
+  assert.equal(await qty.count(),0);assert.equal(await tot.textContent(),'');assert.equal(await tender.isVisible(),false);
   await page.evaluate(async()=>{(await import('/staff-pos.js')).resetPosReview();});
   assert.equal(await load.isEnabled(),false);assert.deepEqual(errors,[]);
   assert.deepEqual(requests,['GET','GET']);await page.close();
-  console.log('Staff POS review fixture passed at '+width+'px: catalog, quantity, separate tax, exact total, denial and reset; read only.');
+  console.log('Staff POS review fixture passed at '+width+'px: catalog, quantity, separate tax, exact total, cash change/shortfall preview, denial and reset; read only.');
  }
 }finally{await browser?.close();await new Promise(r=>srv.close(r));}

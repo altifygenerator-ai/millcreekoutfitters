@@ -27,3 +27,14 @@ export function reviewCart(catalog,cart){
  }
  return {version:c.version,lines,subtotalCents,taxCents,totalCents:subtotalCents+taxCents};
 }
+
+// Cash calculator only: no amount is captured or sent to a server.
+// Parse decimal currency directly to integer cents, not floating point rounding.
+export function reviewCashTender(quote,value){
+ if(!quote||!integer(quote.totalCents,1,99999999)||typeof value!=='string')return null;
+ const match=/^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(value.trim());
+ if(!match)return null;
+ const receivedCents=Number(match[1])*100+Number((match[2]||'').padEnd(2,'0'));
+ if(!integer(receivedCents,0,99999999))return null;
+ return {receivedCents,changeCents:Math.max(0,receivedCents-quote.totalCents),shortfallCents:Math.max(0,quote.totalCents-receivedCents)};
+}
