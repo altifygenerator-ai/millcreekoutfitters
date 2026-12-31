@@ -1,0 +1,24 @@
+import {chromium} from 'playwright-core';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {waitlistRange,makeWaitlistReview} from '../lib/waitlist-review.js';
+const root=resolve('public'),now=new Date('2027-03-13T18:00:00Z');
+const guest='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',unit='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const row=(n,overrides={})=>({id:'cccccccc-cccc-cccc-cccc-'+String(n).padStart(12,'0'),customer_id:guest,kind:'cabin',resource_id:unit,starts_at:'2027-03-14T21:00:00Z',ends_at:'2027-03-16T15:00:00Z',quantity:1,state:'waiting',created_at:'2027-03-10T14:00:00Z',mc_customers:{id:guest,name:'Synthetic guest <b>literal</b>'},mc_resources:{id:unit,name:'Test cabin',kind:'cabin',active:true},...overrides});
+let mode='normal',requests=[];
+const srv=createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');const json=(status,b)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(b));};
+ if(url.pathname==='/api/challenge')return json(503,{});
+ if(url.pathname==='/api/waitlist-review'){
+  requests.push({method:req.method,days:url.searchParams.get('days')});if(req.headers.authorization!=='Bearer fixture'||mode==='denied')return json(401,{});const days=Number(url.searchParams.get('days'));const records=[row(1),row(2,{kind:'atv',resource_id:null,mc_resources:null,state:'notified',starts_at:'2027-03-13T17:00:00Z',quantity:2})];
+  if(mode==='empty')return json(200,makeWaitlistReview([],waitlistRange(days,now)));if(mode==='malformed')return json(200,{days,rows:[]});return json(200,makeWaitlistReview(records,waitlistRange(days,now)));
+ }
+ const pathname=url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname;const file=resolve(root,'.'+pathname);if(!file.startsWith(root+'/'))return json(404,{});try{const bytes=await readFile(file);res.setHeader('Content-Type',pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':pathname.endsWith('.webp')?'image/webp':'text/html');res.end(bytes);}catch{return json(404,{})}
+});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+srv.address().port;let browser;
+try{browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});for(const width of [1440,390]){mode='normal';requests=[];const p=await browser.newPage({viewport:{width,height:900}});p.setDefaultTimeout(10000);const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());await p.goto(origin+'/staff.html');
+ await p.evaluate(async()=>{(await import('/waitlist-review.js')).setWaitlistSession('fixture');document.querySelector('#login').hidden=true;document.querySelector('#overview').hidden=false;document.querySelector('#waitlist-panel').open=true;});const load=p.locator('#waitlist-load'),table=p.locator('#waitlist-table tbody');await load.click();await p.getByText('2 matching requests',{exact:false}).waitFor();assert.equal(await table.locator('tr').count(),2);assert.equal(await table.locator('b').count(),0);assert.ok((await table.textContent()).includes('Synthetic guest <b>literal</b>'));assert.ok((await table.textContent()).includes('Marked notified · Start passed'));assert.ok((await table.textContent()).includes('Any utv'));assert.equal(await p.locator('#waitlist-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
+ await p.locator('#waitlist-kind').selectOption('cabin');assert.equal(await table.locator('tr').count(),1);assert.equal(requests.length,1);await p.locator('#waitlist-days').selectOption('30');assert.equal(await p.locator('#waitlist-results').isVisible(),false);mode='empty';await load.click();await p.getByText('0 matching requests',{exact:false}).waitFor();assert.equal(await table.locator('tr').count(),0);assert.deepEqual(requests.at(-1),{method:'GET',days:'30'});
+ mode='malformed';await load.click();await p.getByText('Waitlist review unavailable. No requests can be inferred.').waitFor();assert.equal(await p.locator('#waitlist-results').isVisible(),false);mode='normal';await load.click();await p.getByText('2 matching requests',{exact:false}).waitFor();mode='denied';await load.click();await p.getByText('Waitlist review unavailable. No requests can be inferred.').waitFor();assert.equal(await table.locator('tr').count(),0);await p.evaluate(async()=>{(await import('/waitlist-review.js')).resetWaitlistReview();});assert.equal(await load.isEnabled(),false);assert.equal(await p.locator('#waitlist-results').isVisible(),false);assert.deepEqual(errs,[]);await p.close();console.log('Waitlist review browser '+width+'px passed: role denial, date/category filter, no mutation, stale data removed, sign-out.');}
+}finally{await browser?.close();await new Promise(r=>srv.close(r));}
