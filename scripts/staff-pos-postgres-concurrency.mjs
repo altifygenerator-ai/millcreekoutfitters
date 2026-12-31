@@ -21,9 +21,9 @@ const version=Number(run('show server_version_num;'));assert.ok(version>=160000&
 console.log('Disposable PostgreSQL '+run('show server_version;')+' via isolated service socket.');
 run('create role anon;create role authenticated;create role service_role bypassrls;create schema extensions;create schema auth;create table auth.users(id uuid primary key);');
 for(const f of readdirSync('supabase/migrations').sort())run('set search_path=public,extensions;\n'+readFileSync('supabase/migrations/'+f,'utf8'));
-for(const f of ['staff-pos-review.sql','staff-pos-return-review.sql'])run(readFileSync('docs/sql/'+f,'utf8'));
+for(const f of ['staff-pos-review.sql','staff-pos-return-review.sql','staff-pos-receipt-read-review.sql'])run(readFileSync('docs/sql/'+f,'utf8'));
 // Real PostgreSQL verifies candidate grants, not a simulated SQL layer.
-for(const role of ['anon','authenticated','service_role'])for(const fn of ['mc_review_pos_cash_sale(uuid,uuid,uuid,jsonb,bigint,bigint)','mc_review_pos_cash_return(uuid,uuid,uuid,jsonb,bigint,text)'])
+for(const role of ['anon','authenticated','service_role'])for(const fn of ['mc_review_pos_cash_sale(uuid,uuid,uuid,jsonb,bigint,bigint)','mc_review_pos_cash_return(uuid,uuid,uuid,jsonb,bigint,text)','mc_review_pos_cash_receipt(uuid,uuid)'])
  assert.equal(run(`select has_function_privilege('${role}','public.${fn}','EXECUTE');`),'f');
 for(const role of ['anon','authenticated','service_role'])for(const table of ['mc_pos_receipt_review','mc_pos_return_review'])
  assert.equal(run(`select has_table_privilege('${role}','public.${table}','SELECT');`),'f');
@@ -78,6 +78,7 @@ async function race(first,second,{rollback=false,expectError=null}={}){
 }
 const stock=id=>Number(run(`select stock from public.mc_products where id='${id}';`));
 const saleEvidence=key=>json(`select jsonb_build_object('sales',count(distinct s.id),'payments',count(distinct p.id),'receipts',count(distinct e.sale_id)) from public.mc_sales s left join public.mc_payments p on p.sale_id=s.id left join public.mc_pos_receipt_review e on e.sale_id=s.id where s.request_key='${key}';`);
+const receiptRead=id=>json(`select public.mc_review_pos_cash_receipt('${manager}','${id}');`);
 const expectedSale={sales:1,payments:1,receipts:1},none={sales:0,payments:0,receipts:0};
 const returned=id=>json(`select jsonb_build_object('state',s.state,'paymentState',p.state,'refunds',(select count(*) from public.mc_refunds r where r.payment_id=p.id),'returnReceipts',(select count(*) from public.mc_pos_return_review v where v.sale_id=s.id),'refundedCents',(select coalesce(sum(amount_cents),0) from public.mc_refunds r where r.payment_id=p.id)) from public.mc_sales s join public.mc_payments p on p.sale_id=s.id where s.id='${id}';`);
 try{
@@ -97,12 +98,16 @@ try{
  console.log('PASS concurrent exact return retry: one refund, one restock, exact durable receipt.');
  const returnA=randomUUID(),returnB=randomUUID();await race(ret(returnA,receipt.saleId,b,1,213),ret(returnB,receipt.saleId,b,1,213,true,manager2),{expectError:/return unavailable or key conflict/});
  assert.equal(stock(b),1);assert.deepEqual(returned(receipt.saleId),{state:'refunded',paymentState:'refunded',refunds:1,returnReceipts:1,refundedCents:213});
+ const paidBack=receiptRead(receipt.saleId);assert.equal(paidBack.totalCents,213);assert.equal(paidBack.refundedCents,213);assert.equal(paidBack.netCents,0);
  console.log('PASS competing distinct return keys cannot refund or restock a bought item twice.');
  const d=product(3),partial=single(sale(randomUUID(),d,3));assert.equal(stock(d),0);
  await race(ret(randomUUID(),partial.saleId,d,2,427),ret(randomUUID(),partial.saleId,d,2,427,true,manager2),{expectError:/return quantity exceeds receipt/});
  assert.equal(stock(d),2);assert.deepEqual(returned(partial.saleId),{state:'paid',paymentState:'succeeded',refunds:1,returnReceipts:1,refundedCents:427});
+ const partialRead=receiptRead(partial.saleId);assert.equal(partialRead.totalCents,640);assert.equal(partialRead.refundedCents,427);assert.equal(partialRead.netCents,213);
+ run(`update public.mc_products set name='Renamed after sale' where id='${d}';`);assert.deepEqual(receiptRead(partial.saleId),partialRead);
  single(ret(randomUUID(),partial.saleId,d,1,213,false));assert.equal(stock(d),2);
  assert.deepEqual(returned(partial.saleId),{state:'refunded',paymentState:'refunded',refunds:2,returnReceipts:2,refundedCents:640});
+ assert.equal(receiptRead(partial.saleId).netCents,0);
  console.log('PASS competing partial returns: remaining quantity and cumulative tax cents reconcile, damaged goods not restocked.');
  const e=product(),old=single(sale(randomUUID(),e));assert.equal(stock(e),0);const resold=randomUUID();
  await race(ret(randomUUID(),old.saleId,e,1,213),sale(resold,e,1,manager2));
@@ -110,5 +115,6 @@ try{
  console.log('PASS competing sale waits for committed return stock and then sells it exactly once.');
  for(const table of ['mc_bookings','mc_customers','mc_outbox','mc_payment_events'])assert.equal(run(`select count(*) from public.${table};`),'0');
  assert.equal(run("select count(*) from public.mc_payments where provider<>'cash' or booking_id is not null;"),'0');
+ console.log('PASS read-only reviewed receipt preserves original labels and reconciles partial/full returns, no runtime grant.');
  console.log('All 7 observed two-connection disposable PostgreSQL POS races passed; no booking, guest, Stripe or outbox activity.');
 }finally{for(const p of sessions)p.kill('SIGTERM');}
