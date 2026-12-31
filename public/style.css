@@ -1016,3 +1016,8 @@ summary {
 .office #section-page,.office #section-slot,.office #section-photo { max-width:100%; }
 .office #section-preview,.office #section-baseline { max-width:min(100%,36rem);padding:1rem;border:1px solid #bbb;overflow-wrap:anywhere; }
 .office #section-preview-photo,.office #section-baseline-photo { width:100%;max-height:300px;object-fit:cover; }
+
+/* Private combined release preview, no public layout changes. */
+.office #content-release-panel{margin-top:2rem;border-top:1px solid #b7b7b7;padding-top:1rem}
+.office #release-preview-view article{max-width:36rem;box-sizing:border-box;padding:1rem;border:1px solid #bbb;margin-bottom:1rem;overflow-wrap:anywhere}
+.office #release-preview-view img{width:100%;max-height:280px;object-fit:cover}

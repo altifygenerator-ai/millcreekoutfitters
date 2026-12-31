@@ -21,3 +21,30 @@ jobs:
           node scripts/staff-pos-browser.mjs
           node scripts/booking-search-browser.mjs
           node scripts/guest-bright-review-browser.mjs
+  pos-postgres-concurrency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_DB: mco_pos_fixture
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-mco-pos-not-a-secret
+        # Disposable service; no mapped ports and no hosted DB credentials.
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mco_pos_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independent PostgreSQL POS transaction races (synthetic only)
+        env:
+          MCO_POS_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: node scripts/staff-pos-postgres-concurrency.mjs
