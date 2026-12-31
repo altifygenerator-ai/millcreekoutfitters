@@ -1,3 +1,4 @@
+import {setWaitlistSession,resetWaitlistReview} from './waitlist-review.js';
 import {setPosSession,resetPosReview} from './staff-pos.js';
 import { setContentSession, resetContentDrafts } from './content-draft.js';
 import { setCalendarSession, resetOperationsCalendar } from './operations-calendar.js';
@@ -27,6 +28,7 @@ function reset() {
   resetOperationsCalendar();
   resetContentDrafts();
   resetPosReview();
+  resetWaitlistReview();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -109,6 +111,7 @@ login.addEventListener('submit', async (e) => {
     setCalendarSession(accessToken);
     setContentSession(accessToken);
     setPosSession(accessToken);
+    setWaitlistSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;
