@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
+import Stripe from 'stripe';
+import {sandboxAdapter} from '../lib/stripe-sandbox-adapter.mjs';
 import {durableFixtureStore} from '../lib/stripe-durable-store-review.mjs';
 import {nativeLodgingFixtureReader} from '../lib/stripe-native-snapshot-review.mjs';
 import {PGlite} from '@electric-sql/pglite';
@@ -91,7 +93,7 @@ test('persist exact reviewed quote and isolated native lodging hold',async ctx=>
    assert.equal(await count('public.mc_bookings'),1);assert.equal(await count('mco_quote_review.binding'),1);
   });
   await db.exec('commit');
-  await ctx.test('durable checkout reads native quote, allocation, ownership and ledger; 15m hold refuses Checkout',async()=>{
+  await ctx.test('native SQL + durable attempt + signed Stripe SDK: complete isolated checkout review; 15m hold refuses Checkout',async()=>{
    const reader=nativeLodgingFixtureReader({fixtureOnly:true}),clock=()=>Math.floor(Date.now()/1000);
    const store=durableFixtureStore({db,loadSnapshot:reader,clock,fixtureOnly:true});
    const attemptId=randomUUID(),accountId='acct_fixture',expiresAt=clock()+1950;
@@ -110,8 +112,46 @@ test('persist exact reviewed quote and isolated native lodging hold',async ctx=>
     await t.query('update mco_quote_review.binding set expires_at=$2 where booking_id=$1',[booking,longer]);
    });
    const a=await store.prepare(request);assert.equal(a.amount_cents,3010);
-   assert.equal((await store.reserveCreate({accountId,attemptId})).status,'creating');
-   assert.equal((await store.bindSession({accountId,attemptId,requestHash:a.requestHash,sessionId:'cs_test_native_fixture'})).status,'open');
+   // Only cryptographic SDK operations are real; every provider network method
+   // is a deterministic mock, and no live/sandbox account is accessed.
+   const env={MCO_STRIPE_SANDBOX_REVIEW:'true',VERCEL_ENV:'preview',MCO_STRIPE_MODE:'sandbox',MCO_STRIPE_SANDBOX_ACCOUNT:accountId,
+    MCO_STRIPE_SANDBOX_KEY:'rk_test_'+'Fixture'.repeat(4),MCO_STRIPE_SANDBOX_WEBHOOK_SECRET:'whsec_'+'Fixture'.repeat(4),
+    MCO_STRIPE_SANDBOX_RETURN_ORIGIN:'https://millcreekoutfitters-test-hometown-webs-projects.vercel.app'};
+   const sdk=new Stripe(env.MCO_STRIPE_SANDBOX_KEY,{apiVersion:'2026-12-16.endive',maxNetworkRetries:0});
+   let createCalls=0, sessionReads=0, session, intent, charge;
+   const client={
+    webhooks:sdk.webhooks,accounts:{retrieve:async()=>({object:'account',id:accountId})},
+    checkout:{sessions:{create:async(p,opts)=>{
+     createCalls++;
+     assert.equal(p.line_items[0].price_data.unit_amount,3010);
+     assert.equal(p.client_reference_id,booking);
+     assert.deepEqual(p.metadata,{mco_attempt_id:attemptId,mco_booking_id:booking,mco_snapshot:a.requestHash});
+     assert.equal(opts.idempotencyKey,'mco-booking-checkout-v1:'+accountId+':'+attemptId);
+     session={id:'cs_test_native_fixture',object:'checkout.session',livemode:false,mode:'payment',client_reference_id:p.client_reference_id,
+      metadata:p.metadata,currency:'usd',amount_total:p.line_items[0].price_data.unit_amount,expires_at:p.expires_at,status:'open',payment_status:'unpaid',
+      url:'https://checkout.stripe.com/c/pay/cs_test_native_fixture'};
+     return session;
+    },retrieve:async id=>{assert.equal(id,session.id);sessionReads++;return session;}}},
+    paymentIntents:{retrieve:async id=>{assert.equal(id,intent.id);return intent;}},
+    charges:{retrieve:async id=>{assert.equal(id,charge.id);return charge;}}
+   };
+   const adapter=sandboxAdapter({env,store,clock,clientFactory:()=>client});
+   const outcomes=await Promise.all([adapter.createCheckout(attemptId),adapter.createCheckout(attemptId)]);
+   assert.equal(outcomes.filter(x=>x.decision==='sandbox-session-bound').length,1,JSON.stringify(outcomes));
+   assert.equal(createCalls,1);
+   assert.equal((await q('select status,session_id from mco_stripe_review.attempts where id=$1',[attemptId])).status,'open');
+   session={...session,status:'complete',payment_status:'paid',payment_intent:'pi_native'};
+   intent={id:'pi_native',object:'payment_intent',livemode:false,status:'succeeded',currency:'usd',amount:3010,amount_received:3010,metadata:session.metadata,review:null,latest_charge:'ch_native'};
+   charge={id:'ch_native',object:'charge',livemode:false,payment_intent:'pi_native',status:'succeeded',paid:true,captured:true,amount:3010,amount_captured:3010,currency:'usd',amount_refunded:0,refunded:false,disputed:false,review:null};
+   const signed=(eventId)=>{
+    const raw=Buffer.from(JSON.stringify({id:eventId,type:'checkout.session.completed',livemode:false,created:clock(),data:{object:session}}));
+    const sig=sdk.webhooks.generateTestHeaderString({payload:raw.toString(),secret:env.MCO_STRIPE_SANDBOX_WEBHOOK_SECRET,timestamp:clock()});
+    return {raw,sig};
+   };
+   const submit=async eventId=>{const {raw,sig}=signed(eventId);return adapter.reviewWebhook(raw,sig);};
+   const tampered=signed('evt_tampered');
+   assert.equal((await adapter.reviewWebhook(Buffer.concat([tampered.raw,Buffer.from(' ')]),tampered.sig)).decision,'blocked');
+   assert.equal(sessionReads,0);
    // Any linked external provenance or actual local payment prevents eligibility.
    const importId=randomUUID();
    await db.query("insert into public.mc_import_records(id,provider,entity_kind,external_id,payload,local_id) values($1,'peek','booking','fixture-native-conflict','{}',$2)",[importId,booking]);
@@ -130,15 +170,17 @@ test('persist exact reviewed quote and isolated native lodging hold',async ctx=>
    assert.equal((await store.loadEventReview({accountId,attemptId,eventId:'evt_native',sessionId:'cs_test_native_fixture'})).snapshot.termsHash,quote.quoteHash);
    const saleId=(await q("insert into public.mc_sales(state) values('draft') returning id")).id;
    const unrelated=(await q("insert into public.mc_payments(sale_id,provider,external_id,amount_cents,state) values($1,'stripe','pi_native',3010,'pending') returning id",[saleId])).id;
-   const observation={accountId,attemptId,eventId:'evt_conflicting_native',sessionId:'cs_test_native_fixture',type:'checkout.session.completed',decision:'sandbox-settlement-review',chargeId:'ch_native',
-    paymentCandidate:{provider:'stripe',external_id:'pi_native',booking_id:booking,amount_cents:3010}};
-   assert.equal((await store.recordReview(observation)).persisted,false);
+   assert.notEqual((await submit('evt_conflicting_native')).decision,'sandbox-settlement-review');
    assert.equal(await count('mco_stripe_review.candidates'),0);
    await db.query('delete from public.mc_payments where id=$1',[unrelated]);
    await db.query('delete from public.mc_sales where id=$1',[saleId]);
-   const saved=await store.recordReview({accountId,attemptId,eventId:'evt_native',sessionId:'cs_test_native_fixture',type:'checkout.session.completed',decision:'sandbox-settlement-review',chargeId:'ch_native',
-    paymentCandidate:{provider:'stripe',external_id:'pi_native',booking_id:booking,amount_cents:3010}});
-   assert.equal(saved.persisted,true);
+   const saved=await submit('evt_native');
+   assert.equal(saved.decision,'sandbox-settlement-review',JSON.stringify(saved));
+   assert.equal(saved.paymentCandidate.amount_cents,3010);
+   assert.equal((await submit('evt_native')).decision,'duplicate-event-no-op');
+   assert.notEqual((await submit('evt_native_second')).decision,'sandbox-settlement-review');
+   assert.equal(createCalls,1);
+   assert.equal(await count('mco_stripe_review.receipts'),3);
    assert.equal(await count('mco_stripe_review.candidates'),1);
    assert.equal(await count('public.mc_payments'),0);
    assert.equal(await count('public.mc_outbox'),0);

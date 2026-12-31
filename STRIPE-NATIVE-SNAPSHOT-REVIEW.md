@@ -18,3 +18,14 @@ reconciliation must happen before native checkout is enabled. Confirmed balance
 collections, multi-unit/tour packages, POS, actual tax and deposit treatment,
 late/async handling and a real Stripe sandbox remain separate release gates.
 No actual provider request, runtime route, production commit or ledger posting.
+
+## Integrated fixture proof
+
+The native SQL test also drives the actual server adapter with real SDK HMAC
+verification and mocked provider objects. It proves a single Checkout creation
+under concurrent retries, exact deposit and metadata binding, rejection of
+tampered signed payloads and a payment intent already assigned to a retail sale,
+one accepted settlement review candidate, and idempotent receipt replay.
+A second event for the same charge cannot add another candidate. The original
+native booking remains held, with no payment or outbox writes. All provider
+network methods are mocked; this is not a real merchant sandbox test.
