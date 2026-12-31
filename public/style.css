@@ -1021,3 +1021,8 @@ summary {
 .office #content-release-panel{margin-top:2rem;border-top:1px solid #b7b7b7;padding-top:1rem}
 .office #release-preview-view article{max-width:36rem;box-sizing:border-box;padding:1rem;border:1px solid #bbb;margin-bottom:1rem;overflow-wrap:anywhere}
 .office #release-preview-view img{width:100%;max-height:280px;object-fit:cover}
+#photo-stage-panel { margin-block: 1.25rem; padding-block: 1rem; border-top: 1px solid #d6d6d6; }
+#photo-stage-form:not([hidden]) { display: grid; gap: .75rem; }
+#photo-stage-form label { display: grid; gap: .35rem; min-width: 0; }
+#photo-stage-form input, #photo-stage-form select { max-width: 100%; min-width: 0; }
+#photo-stage-receipt { overflow-wrap: anywhere; }
