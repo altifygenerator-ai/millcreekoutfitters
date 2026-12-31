@@ -1009,3 +1009,10 @@ summary {
  .heritage-preview .guest-page-intro>img {height:min(250px,65vw);}
  .heritage-preview .guest-page-intro p:not(.kicker) {font-size:18px;}
 }
+
+/* Private staff section draft preview only. */
+.office #content-section-panel { margin-top:2rem; border-top:1px solid #b7b7b7; padding-top:1rem; }
+.office #section-editor input, .office #section-editor textarea { display:block;width:100%;max-width:52rem;box-sizing:border-box;font:inherit;padding:.65rem; }
+.office #section-page,.office #section-slot,.office #section-photo { max-width:100%; }
+.office #section-preview,.office #section-baseline { max-width:min(100%,36rem);padding:1rem;border:1px solid #bbb;overflow-wrap:anywhere; }
+.office #section-preview-photo,.office #section-baseline-photo { width:100%;max-height:300px;object-fit:cover; }
