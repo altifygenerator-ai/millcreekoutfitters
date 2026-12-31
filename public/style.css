@@ -1034,3 +1034,8 @@ summary {
 .office #waitlist-panel .import-table { max-width:100%;box-sizing:border-box;overflow-x:auto; }
 .office #waitlist-panel select { max-width:100%;box-sizing:border-box; }
 .office #waitlist-table .review td:last-child { background:#fff0cd;color:#794100;font-weight:600; }
+/* Native ledger review: bounded dates and independent table scrolling on mobile. */
+.office #ledger-panel,.office #ledger-form,.office #ledger-results {min-width:0;max-width:100%;box-sizing:border-box;}
+.office #ledger-panel .import-table,.office #ledger-form input,.office #ledger-form button {min-width:0;max-width:100%;box-sizing:border-box;}
+.office #ledger-form label {min-width:0;}
+.office #ledger-panel .import-table {overflow-x:auto;}

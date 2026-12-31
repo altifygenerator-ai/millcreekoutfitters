@@ -1,3 +1,4 @@
+import {setLedgerSession,resetLedgerReview} from './ledger-review.js';
 import {setWaitlistSession,resetWaitlistReview} from './waitlist-review.js';
 import {setPosSession,resetPosReview} from './staff-pos.js';
 import { setContentSession, resetContentDrafts } from './content-draft.js';
@@ -29,6 +30,7 @@ function reset() {
   resetContentDrafts();
   resetPosReview();
   resetWaitlistReview();
+  resetLedgerReview();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -112,6 +114,7 @@ login.addEventListener('submit', async (e) => {
     setContentSession(accessToken);
     setPosSession(accessToken);
     setWaitlistSession(accessToken);
+    setLedgerSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;

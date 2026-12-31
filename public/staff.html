@@ -93,6 +93,22 @@
             <div class="import-table" tabindex="0" role="region" aria-label="Waitlist requests, horizontally scrollable"><table id="waitlist-table"><thead><tr><th>Guest</th><th>Category</th><th>Requested unit</th><th>Starts (CT)</th><th>Ends (CT)</th><th>Qty</th><th>Requested (CT)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
           </div>
         </details>
+        <details id="ledger-panel">
+          <summary>Recorded payments and refunds</summary>
+          <p>Native ledger entries only, by the date they were recorded in Central Time. These are not verified bank deposits, profit, tax reports, or complete Peek or Stripe settlements. A refund recorded today may relate to an earlier payment.</p>
+          <form id="ledger-form" class="filters calendar-filters">
+            <label>From<input type="date" name="start" required></label>
+            <label>Through<input type="date" name="end" required></label>
+            <button id="ledger-load" type="submit" disabled>Load ledger</button>
+          </form>
+          <p id="ledger-message" role="status"></p>
+          <div id="ledger-results" hidden>
+            <div class="import-table" tabindex="0" role="region" aria-label="Recorded ledger, horizontally scrollable">
+              <table><thead><tr><th>Ledger</th><th>Method</th><th>Recorded gross</th><th>Recorded refunds</th><th>Net recorded</th><th>Pending entries</th><th>Review entries</th></tr></thead><tbody></tbody></table>
+            </div>
+            <p>Gross includes entries currently marked succeeded or refunded. Pending and review entries are excluded from gross; failed entries are excluded. No external provider was checked.</p>
+          </div>
+        </details>
         <details id="migration-panel">
           <summary>Peek migration review</summary>
           <p>Review the imported reservations and rate list before moving to the new booking system. Nothing here changes a live reservation.</p>
