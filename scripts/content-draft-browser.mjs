@@ -60,3 +60,6 @@ try{
 
 // Extend existing hosted staff-editor browser gate with the section draft fixture.
 await import('./content-section-browser.mjs');
+
+// Private and separately gated combined CMS release preview fixture.
+await import('./content-release-browser.mjs');
