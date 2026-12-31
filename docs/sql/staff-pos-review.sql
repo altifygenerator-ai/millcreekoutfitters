@@ -36,13 +36,25 @@ end $$;
 revoke all on function public.mc_staff_pos_catalog_review(uuid) from public,anon,authenticated;
 grant execute on function public.mc_staff_pos_catalog_review(uuid) to service_role;
 
+-- The originating receipt is inaccessible to runtime roles. This keeps the
+-- fixture's reviewed prices, tax, actor and tender separate from mutable catalog data.
+create table public.mc_pos_receipt_review (
+ sale_id uuid primary key references public.mc_sales(id),
+ payment_id uuid not null unique references public.mc_payments(id),
+ request_payload jsonb not null,
+ receipt_lines jsonb not null,
+ created_at timestamptz not null default now()
+);
+alter table public.mc_pos_receipt_review enable row level security;
+revoke all on public.mc_pos_receipt_review from public,anon,authenticated,service_role;
+
 -- Offline cash-receipt transaction proof. Not callable by runtime service or
 -- browser. Future enabling requires actual reviewed taxes, captured cash and
 -- a receipt reconciliation flow. No linked bookings or Stripe.
 create function public.mc_review_pos_cash_sale(p_staff uuid,p_key uuid,p_version uuid,p_cart jsonb,p_total bigint,p_received bigint)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare existing public.mc_sales%rowtype; prod public.mc_products%rowtype; cat public.mc_pos_catalog_review%rowtype;
- item record; lines jsonb:='[]'; subtotal bigint:=0; tax bigint:=0; n bigint; new_sale_id uuid; req jsonb;
+ item record; lines jsonb:='[]'; receipt_lines jsonb:='[]'; subtotal bigint:=0; tax bigint:=0; n bigint; line_tax bigint; new_sale_id uuid; new_payment_id uuid; req jsonb;
 begin
  perform pg_advisory_xact_lock(104729,1024);
  perform 1 from public.mc_staff where user_id=p_staff and active and role in ('owner','manager') for share;
@@ -56,7 +68,8 @@ begin
   if existing.staff_id is distinct from p_staff or existing.booking_id is not null or existing.state<>'paid'
    or existing.request_payload->'pos_review' is distinct from req
    or not exists(select 1 from public.mc_payments pay where pay.sale_id=existing.id and provider='cash'
-      and external_id='pos:'||p_key and amount_cents=p_total and state='succeeded')
+      and external_id='pos:'||p_key and amount_cents=p_total and state='succeeded' and staff_id=p_staff)
+   or not exists(select 1 from public.mc_pos_receipt_review e join public.mc_payments pay on pay.id=e.payment_id where e.sale_id=existing.id and pay.sale_id=existing.id and e.request_payload=req and e.receipt_lines=existing.request_payload->'pos_receipt_lines')
   then raise exception 'cash review key conflict'; end if;
   return jsonb_build_object('saleId',existing.id,'totalCents',p_total,'changeCents',p_received-p_total);
  end if;
@@ -65,7 +78,10 @@ begin
  then raise exception 'catalog approval changed'; end if;
  if exists(select 1 from jsonb_array_elements(p_cart) t
  where jsonb_typeof(t)<>'object' or (select count(*) from jsonb_object_keys(t))<>3
- or not(t ?& array['productId','quantity','unitCents']))
+ or not(t ?& array['productId','quantity','unitCents'])
+ or jsonb_typeof(t->'productId') is distinct from 'string'
+ or jsonb_typeof(t->'quantity') is distinct from 'number' or (t->>'quantity') !~ '^[0-9]+$'
+ or jsonb_typeof(t->'unitCents') is distinct from 'number' or (t->>'unitCents') !~ '^[0-9]+$')
  then raise exception 'invalid cart fields'; end if;
  if (select count(distinct x."productId") from jsonb_to_recordset(p_cart) x("productId" uuid,quantity integer,"unitCents" integer))<>jsonb_array_length(p_cart)
  then raise exception 'duplicate or missing product'; end if;
@@ -78,12 +94,15 @@ begin
     or prod.tax_category is distinct from cat.tax_category or prod.stock<item.quantity
   then raise exception 'price, tax or stock changed'; end if;
   n:=prod.price_cents::bigint*item.quantity; subtotal:=subtotal+n;
-  tax:=tax+(n*cat.tax_bps::bigint+5000)/10000;
+  line_tax:=(n*cat.tax_bps::bigint+5000)/10000; tax:=tax+line_tax;
+  receipt_lines:=receipt_lines||jsonb_build_array(jsonb_build_object('productId',prod.id,'quantity',item.quantity,'unitCents',prod.price_cents,'taxBps',cat.tax_bps,'taxCents',line_tax));
   lines:=lines||jsonb_build_array(jsonb_build_object('product_id',prod.id,'quantity',item.quantity));
  end loop;
  if subtotal+tax<>p_total then raise exception 'reviewed total changed'; end if;
  new_sale_id:=public.mc_cash_sale(p_staff,p_key,lines,tax,null);
- update public.mc_sales set request_payload=request_payload||jsonb_build_object('pos_review',req) where id=new_sale_id;
+ update public.mc_sales set request_payload=request_payload||jsonb_build_object('pos_review',req,'pos_receipt_lines',receipt_lines) where id=new_sale_id;
+ select id into strict new_payment_id from public.mc_payments where sale_id=new_sale_id and provider='cash' and external_id='pos:'||p_key and state='succeeded' and amount_cents=p_total and staff_id=p_staff;
+ insert into public.mc_pos_receipt_review(sale_id,payment_id,request_payload,receipt_lines) values(new_sale_id,new_payment_id,req,receipt_lines);
  insert into public.mc_audit(staff_id,action,subject_id,details) values(p_staff,'pos.cash_review',new_sale_id,jsonb_build_object('catalog',p_version,'received_cents',p_received,'change_cents',p_received-p_total));
  return jsonb_build_object('saleId',new_sale_id,'totalCents',p_total,'changeCents',p_received-p_total);
 end $$;
