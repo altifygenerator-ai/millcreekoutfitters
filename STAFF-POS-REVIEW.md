@@ -65,3 +65,25 @@ owner-approved catalog/tax/inventory and cash-handling procedures, authenticated
 receipt/read/refund workflow, independent reconciliation and two-connection
 PostgreSQL concurrency verification remain required. The existing receipt proof
 is not a permission to activate or change any native service-role functions.
+
+## Independent PostgreSQL concurrency review
+
+The CI job `pos-postgres-concurrency` has a fresh, port-unmapped official
+PostgreSQL 16.16 service container. The script refuses any non-GitHub-hosted
+runner, wrong image, missing exact container ID or populated database; it
+uses the container's local socket, not a configurable remote host or credentials.
+It loads the native migrations and two candidate-only POS SQL files into the
+empty disposable database and validates runtime grants. Independent `psql`
+connections hold and contend on the actual transaction lock. A separate reader
+checks `pg_blocking_pids()` before releasing the winner; tests cannot pass by
+accidentally running sequentially. It verifies last-stock sale conflicts, exact
+cash sale retry, rollback then competing sale, exact return retry, competing
+full and partial returns, and sale after a competing return commits. It also
+reconciles sale/payment/return receipt counts, stock, rounded tax refund totals,
+and verifies zero customer, booking, Stripe and outbox records. Local Dot Cloud
+has no native PostgreSQL server/client or Docker, so the existing PGlite unit
+suite remains the local gate; independent server execution is hosted CI only.
+This test does not grant runtime permissions, migrate Supabase or enable any
+POS features; authentic staff posting and receipt delivery, live approved
+inventory/taxes, payment/provider integration and operational approvals remain
+separate.
