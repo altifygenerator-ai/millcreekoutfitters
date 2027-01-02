@@ -8,11 +8,11 @@ import handler,{cmsEnabled} from '../api/content-draft.js';
 import {INTRO_PAGES} from '../public/content-intro-baseline.js';
 const base=INTRO_PAGES.home, owner=crypto.randomUUID(), manager=crypto.randomUUID(), employee=crypto.randomUUID(), inactive=crypto.randomUUID(), rev=crypto.randomUUID();
 const decode=s=>s.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');
-test('seven exact static page introductions, no guest-side draft loader',()=>{
-  assert.equal(Object.keys(INTRO_PAGES).length,7);
+test('24 exact static page introductions, no guest-side draft loader',()=>{
+  assert.equal(Object.keys(INTRO_PAGES).length,24);
   for(const p of Object.values(INTRO_PAGES)){
     const src=fs.readFileSync('public'+(p.path==='/'?'/index.html':p.path+'/index.html'),'utf8');
-    const [,h,i]=src.match(/<h1>(.*?)<\/h1>\s*<p(?: [^>]*)?>(.*?)<\/p>/s);
+    const [,h,i]=src.match(/<h1>(.*?)<\/h1>\s*(?:<p class="area-date">.*?<\/p>\s*)?<p(?: [^>]*)?>(.*?)<\/p>/s);
     assert.equal(p.headline,decode(h));assert.equal(p.intro,decode(i));
     assert.equal(p.sourceVersion,createHash('sha256').update(p.headline+'\n'+p.intro).digest('hex'));
     assert.ok(!src.includes('content-draft'));
@@ -80,6 +80,12 @@ test('disposable actual private schema: draft creation, revision conflicts, role
     await db.query("insert into mc_content (slug,draft) values('intro:cabins','{}')");
     await assert.rejects(call({page:'cabins',version:INTRO_PAGES.cabins.sourceVersion}),/existing draft requires review/);
     assert.equal((await query("select count(*)::int n from mc_audit where action='content.intro.draft'")).n,2);
+    for(const [page,p] of Object.entries(INTRO_PAGES).filter(([key])=>!['home','cabins'].includes(key))){
+      const draft=await call({page,version:p.sourceVersion,headline:p.headline,intro:p.intro});
+      assert.equal(draft.headline,p.headline);assert.equal(draft.intro,p.intro);
+      assert.deepEqual(await call({page,version:p.sourceVersion}),draft);
+      assert.equal((await query("select published from mc_content where slug=$1",['intro:'+page])).published,null);
+    }
     for(const table of ['mc_bookings','mc_allocations','mc_payments','mc_outbox'])assert.equal((await query('select count(*)::int n from '+table)).n,0);
   }finally{await db.close();}
 });

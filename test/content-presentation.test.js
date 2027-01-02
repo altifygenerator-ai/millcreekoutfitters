@@ -7,9 +7,15 @@ import {PHOTO_CHOICES,PRESENTATION_VERSION,validPresentation,presentationBaselin
 import handler from '../api/content-draft.js';
 const owner=crypto.randomUUID(),manager=crypto.randomUUID(),employee=crypto.randomUUID();
 test('reviewed image choices exist; cannot inject an arbitrary image or change unrelated visibility',()=>{
+ assert.equal(Object.keys(PHOTO_CHOICES).length,21);
+ for(const page of ['faq','events','blog'])assert.equal(presentationBaseline(page),null);
  for(const [page,list] of Object.entries(PHOTO_CHOICES)){
   for(const [id,alt] of list){assert.ok(fs.existsSync('public/media/'+id));assert.ok(alt);assert.equal(validPresentation(page,id,page==='guided-tours'?true:null),true);}
   assert.equal(validPresentation(page,'https://invalid.example/x',null),false);
+ }
+ for(const page of Object.keys(PHOTO_CHOICES).filter(k=>!['home','lodging','cabins','camping-and-rv-sites','utv-rentals','guided-tours','about'].includes(k))){
+  const html=fs.readFileSync('public/'+page+'/index.html','utf8');const header=html.split('<main')[1].split(/<\/section>|<section class="guest-section">/)[0];
+  assert.ok(header.includes('/media/'+presentationBaseline(page).hero),page);
  }
  assert.equal(validPresentation('cabins','cabin.webp',false),false);
  assert.equal(validPresentation('guided-tours','trailhead-rides.webp',null),false);
@@ -63,6 +69,11 @@ test('actual isolated database stores proposed visibility and photo only, preser
   assert.equal(second.toursVisible,true);assert.notEqual(first.revision,second.revision);
   assert.deepEqual(await q("select published,published_at from mc_content where slug='presentation:guided-tours'"),before);
   assert.deepEqual(await call(),second);
+  for(const [page,list] of Object.entries(PHOTO_CHOICES).filter(([key])=>key!=='guided-tours')){
+   const saved=await call({page,hero:list[0][0]});assert.equal(saved.hero,list[0][0]);assert.equal(saved.toursVisible,null);
+   assert.deepEqual(await call({page}),saved);
+  }
+  await assert.rejects(call({page:'faq',hero:'creek.webp'}),/unknown page/);
   for(const table of ['mc_bookings','mc_allocations','mc_payments','mc_outbox'])assert.equal((await q('select count(*)::int n from '+table)).n,0);
  }finally{await db.close();}
 });

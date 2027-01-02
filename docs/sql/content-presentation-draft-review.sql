@@ -13,6 +13,20 @@ begin
  when 'utv-rentals' then array['utv-rental-fleet.webp','trailhead-rides.webp']
  when 'guided-tours' then array['trailhead-rides.webp','blue-loop.webp','frog.webp','mountain.webp','oark.webp','bigfoot-ride.webp']
  when 'about' then array['campgrounds-dusk.webp','campground-overview.webp','cabin-row.webp']
+ when 'food-and-essentials' then array['campground-overview.webp','campgrounds-dusk.webp']
+ when 'ride-your-own' then array['trailhead-rides.webp','blue-loop.webp','frog.webp']
+ when 'group-tours' then array['trailhead-rides.webp','blue-loop.webp','frog.webp']
+ when 'things-to-do' then array['area-valley.webp','oark.webp']
+ when 'contact' then array['campground-overview.webp','campgrounds-dusk.webp']
+ when 'gallery' then array['creek.webp','blue-loop.webp','frog-falls-family.webp']
+ when 'about-the-property' then array['campground-overview.webp','cabin-row.webp','campgrounds-dusk.webp']
+ when 'bigfoot-tracks-and-ozark-heritage-tour' then array['bigfoot-ride.webp']
+ when 'ozark-trail-map' then array['trailhead-rides.webp','blue-loop.webp']
+ when 'ozark-st-francis-national-forest-ohv-trail-system' then array['blue-loop.webp','area-valley.webp']
+ when 'mill-creek-ohv-trail-system' then array['trailhead-rides.webp','blue-loop.webp']
+ when 'what-to-wear-utv-rental-ozarks' then array['archive-utv.webp','archive-first-ride.webp']
+ when 'beginner-s-guide-what-to-know-before-your-first-utv' then array['archive-first-ride.webp','archive-utv.webp']
+ when 'how-to-prepare-your-rv-for-a-trip-to-the-ozarks' then array['archive-rv.webp']
  else null end;
  if allowed is null or p_version is distinct from 'presentation-v2-bright-review' then raise exception 'unknown page or source version'; end if;
  v_slug:='presentation:'||p_page;

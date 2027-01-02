@@ -43,10 +43,13 @@ try{
   assert.equal(await view.locator('a,form,button').count(),0);
   await pages.selectOption('guided-tours');assert.equal(await view.getByText('Proposed tour visibility:',{exact:false}).count(),1);
   await pages.selectOption('cabins');assert.ok(await view.getByText('Deluxe Cabin - Double Queen').isVisible());
-  await pages.selectOption('group-tours');assert.ok(await view.getByText('Section drafts only.',{exact:false}).isVisible());
+  await pages.selectOption('group-tours');assert.ok(await view.getByText('Group UTV Tours in the Northwest Arkansas Ozarks',{exact:true}).isVisible());
+  assert.equal(await view.locator('article img').first().getAttribute('src'),'/media/trailhead-rides.webp');
   assert.ok(await view.getByText('Blue Loop Tour',{exact:true}).isVisible());
   assert.equal(await view.locator('a,form,button').count(),0);
 
+  await pages.selectOption('faq');assert.ok(await view.getByText('No main photo on source page',{exact:false}).isVisible());assert.equal(await view.locator('img').count(),0);
+  assert.ok(await view.getByText('Frequently Asked Questions',{exact:true}).isVisible());
   assert.equal(await view.locator('article').first().evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
   payload.entries['intro:home'].values.headline='<img onerror=x>';
   await load.click();await p.getByText('No approved preview is available.',{exact:false}).waitFor();assert.equal(await view.isVisible(),false);

@@ -10,9 +10,10 @@ const owner=crypto.randomUUID(),manager=crypto.randomUUID(),employee=crypto.rand
 const design=crypto.randomUUID(),tree='a'.repeat(40);
 const design2=crypto.randomUUID(),tree2='b'.repeat(40);
 const fixture=()=>({designId:design,sourceTree:tree,manifestVersion:RELEASE_MANIFEST_VERSION,currentRelease:null,entries:Object.fromEntries(Object.entries(RELEASE_ENTRIES).map(([k,e])=>[k,{revision:null,sourceVersion:e.sourceVersion,values:{...e.baseline}}]))});
-test('release manifest binds all 53 literal slots and refuses missing, extra, unsafe, mixed or unversioned data',()=>{
- assert.equal(Object.keys(RELEASE_ENTRIES).length,53);
+test('release manifest binds all 84 literal slots and refuses missing, extra, unsafe, mixed or unversioned data',()=>{
+ assert.equal(Object.keys(RELEASE_ENTRIES).length,84);
  assert.equal(createHash('sha256').update(JSON.stringify(RELEASE_ENTRIES)).digest('hex'),RELEASE_MANIFEST_VERSION);
+ assert.ok(RELEASE_ENTRIES['intro:faq']);assert.equal(RELEASE_ENTRIES['presentation:faq'],undefined);assert.ok(RELEASE_ENTRIES['presentation:group-tours']);
  const f=fixture();assert.ok(validReleasePreview(f,{designId:design,sourceTree:tree}));
  const copy=()=>structuredClone(f);
  const missing=copy();delete missing.entries['intro:home'];assert.equal(validReleasePreview(missing),false);

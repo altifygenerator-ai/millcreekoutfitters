@@ -23,3 +23,26 @@ settings remain unchanged. No guest page is modified. New uploads still
 have the separate private staging workflow; attaching and publishing actual
 uploads, approving the final design, and a real public release transition
 remain gated work.
+
+## January 2 complete authored-page header coverage
+
+The private introduction editor now offers **all 24 authored static guest
+pages** in the reviewed checkout (including home); 17 additional exact
+headlines and opening paragraphs are bound to the existing HTML and a
+SHA-256 source version. Archived article publication dates remain separate
+unchanged markup. The FAQ, events and blog index have no page-level hero in
+the source and do not gain fake hero controls. The other 21 authored pages
+have exact source-bound main-photo choices, including 14 newly supported
+pages, with only known local property/trail photos offered as alternatives.
+This is draft review, not a change to public guest content or URLs. The
+39 previously supported body/card slots remain separate, giving 84 combined
+review slots across 24 pages. The private combined release preview supports
+intro-only pages and will reject any old, incomplete or mismatched manifest.
+The body/section picker lists only pages with actual scoped sections.
+
+Remaining CMS requirements: arbitrary body/list/FAQ/gallery content editing,
+structured event/article authoring, video editing, private hero photo promotion
+and approved production apply/rollback, subject to owner decisions and real
+storage configuration. Do not treat draft controls as a public publishing
+workflow. Four held legal routes, redirects, booking behavior and SEO remain
+unmodified.

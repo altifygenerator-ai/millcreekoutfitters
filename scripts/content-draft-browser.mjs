@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {INTRO_PAGES} from '../public/content-intro-baseline.js';
-let draft=null,denied=false,posts=[];
+let drafts={},denied=false,posts=[];
 const root=resolve('public');
 const srv=createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost'), path=url.pathname;
@@ -16,10 +16,10 @@ const srv=createServer(async(req,res)=>{
    if(req.method==='POST'){
      let buf='';for await(const x of req)buf+=x;const b=JSON.parse(buf);posts.push(b);p=b.page;
      if(denied)return json(409,{});
-     assert.equal(b.expectedRevision,draft?.revision??null);
-     draft={headline:b.headline,intro:b.intro,revision:crypto.randomUUID(),sourceVersion:INTRO_PAGES[p].sourceVersion};
+     assert.equal(b.expectedRevision,drafts[p]?.revision??null);
+     drafts[p]={headline:b.headline,intro:b.intro,revision:crypto.randomUUID(),sourceVersion:INTRO_PAGES[p].sourceVersion};
    }
-   const base=INTRO_PAGES[p];return json(200,{page:p,baseline:{headline:base.headline,intro:base.intro},draft:p==='home'?draft:null});
+   const base=INTRO_PAGES[p];return json(200,{page:p,baseline:{headline:base.headline,intro:base.intro},draft:drafts[p]??null});
  }
  const file=resolve(root,'.'+path);
  if(!file.startsWith(root+'/')){res.statusCode=404;return res.end();}
@@ -32,7 +32,7 @@ let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});
  for(const width of [1440,390]){
-  draft=null;denied=false;posts=[];
+  drafts={};denied=false;posts=[];
   const page=await browser.newPage({viewport:{width,height:900}});page.setDefaultTimeout(10000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -52,6 +52,13 @@ try{
   page.once('dialog',d=>d.accept());await load.click();await page.getByText('Saved draft loaded.').waitFor();
   await page.locator('#content-page').selectOption('cabins');await load.click();await page.getByText('Original copy loaded. No draft saved.').waitFor();
   assert.equal(await head.evaluate(e=>e.value),INTRO_PAGES.cabins.headline);
+  denied=false;await page.locator('#content-page').selectOption('faq');await load.click();await page.getByText('Original copy loaded. No draft saved.').waitFor();
+  assert.equal(await head.inputValue(),INTRO_PAGES.faq.headline);await head.fill('Questions before your visit');await save.click();
+  await page.getByText('Draft saved for review. Guest website unchanged.').waitFor();
+  await load.click();await page.getByText('Saved draft loaded.').waitFor();assert.equal(await head.inputValue(),'Questions before your visit');
+  await page.locator('#content-page').selectOption('what-to-wear-utv-rental-ozarks');await load.click();await page.getByText('Original copy loaded. No draft saved.').waitFor();
+  assert.equal(await intro.inputValue(),'A practical packing list for a day on the Ozark trails.');
+
   await page.evaluate(async()=>{(await import('/content-draft.js')).resetContentDrafts();});
   assert.equal(await page.locator('#content-editor').isVisible(),false);assert.equal(await load.isEnabled(),false);assert.deepEqual(errors,[]);
   await page.close();console.log('Staff copy draft fixture passed at '+width+'px: baseline, preview, save, reload, stale error, discard, page switch and reset.');

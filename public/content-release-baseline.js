@@ -2,11 +2,11 @@
 import {INTRO_PAGES} from './content-intro-baseline.js';
 import {PRESENTATION_VERSION,presentationBaseline,validPresentation} from './content-presentation-baseline.js';
 import {SECTION_SLOTS,validSection} from './content-section-baseline.js';
-export const RELEASE_MANIFEST_VERSION='c8b52cff3c496799e8c85caef6e70a7f76815057edd472ef4cef2d965bc23944';
+export const RELEASE_MANIFEST_VERSION='0740450d3957600c5032d308524704b1043ba37058206011085afcbfd0316839';
 const entries={};
 for(const [page,p] of Object.entries(INTRO_PAGES)){
  entries['intro:'+page]={kind:'intro',page,sourceVersion:p.sourceVersion,baseline:{headline:p.headline,intro:p.intro},photos:[]};
- const s=presentationBaseline(page);entries['presentation:'+page]={kind:'presentation',page,sourceVersion:PRESENTATION_VERSION,baseline:{hero:s.hero,toursVisible:s.toursVisible},photos:s.choices};
+ const s=presentationBaseline(page);if(s)entries['presentation:'+page]={kind:'presentation',page,sourceVersion:PRESENTATION_VERSION,baseline:{hero:s.hero,toursVisible:s.toursVisible},photos:s.choices};
 }
 for(const [id,s] of Object.entries(SECTION_SLOTS))entries['section:'+id]={kind:'section',page:s.page,sourceVersion:s.sourceVersion,baseline:{title:s.title,body:s.body,photo:s.photo},photos:s.choices};
 export const RELEASE_ENTRIES=Object.freeze(Object.fromEntries(Object.entries(entries).sort(([a],[b])=>a<b?-1:a>b?1:0)));

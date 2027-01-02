@@ -8,7 +8,7 @@ const load=el('button','release-preview-load','Load saved release preview'),stat
 const page=el('select','release-preview-page'), label=el('label',null,'Preview page '), summary=el('p','release-preview-summary'), view=el('div','release-preview-view');
 load.type='button';status.setAttribute('role','status');view.hidden=label.hidden=true;label.htmlFor=page.id;label.append(page);
 for(const [key,p] of Object.entries(INTRO_PAGES))page.add(new Option(p.label,key));
-for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))page.add(new Option(label,key));
+for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))if(!Object.hasOwn(INTRO_PAGES,key))page.add(new Option(label,key));
 section.append(headline,instructions,load,status,summary,label,view);
 document.getElementById('content-panel').append(section);
 let token='',epoch=0,busy=false,record=null;
@@ -25,11 +25,12 @@ function render(){
  if(!record)return;
  const p=page.value,h=record.entries['intro:'+p],hero=record.entries['presentation:'+p];
  const stage=el('article',null);
- if(h&&hero){
+ if(h){
  const h2=el('h4',null,h.values.headline),intro=el('p',null,h.values.intro);
- stage.append(img(RELEASE_ENTRIES['presentation:'+p].photos,hero.values.hero),h2,intro);
- stage.append(el('p',null,'Headline: '+(h.revision?'Saved draft':'Original copy')+' · Main photo: '+(hero.revision?'Saved draft':'Original photo')));
- if(p==='guided-tours'&&hero.values.toursVisible===false)stage.append(el('p',null,'Proposed tour visibility: hidden in a future approved release. No navigation or booking access has changed.'));
+ if(hero)stage.append(img(RELEASE_ENTRIES['presentation:'+p].photos,hero.values.hero));
+ stage.append(h2,intro);
+ stage.append(el('p',null,'Headline: '+(h.revision?'Saved draft':'Original copy')+(hero?' · Main photo: '+(hero.revision?'Saved draft':'Original photo'):' · No main photo on source page')));
+ if(p==='guided-tours'&&hero&&hero.values.toursVisible===false)stage.append(el('p',null,'Proposed tour visibility: hidden in a future approved release. No navigation or booking access has changed.'));
  }else{stage.append(el('h4',null,EXTRA_SECTION_PAGES[p]),el('p',null,'Section drafts only. The current page header and hero photo are unchanged.'));}
  const list=el('div',null);
  for(const [id,base] of Object.entries(RELEASE_ENTRIES).filter(([,v])=>v.page===p&&v.kind==='section')){

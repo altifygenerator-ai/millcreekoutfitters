@@ -14,8 +14,9 @@ title.maxLength=180;body.maxLength=1200;body.rows=5;title.required=body.required
 photo.setAttribute('aria-describedby','section-photo-help');
 const photoHelp=el('p','section-photo-help','Only images verified for the selected section are offered. A single choice means no alternative is verified yet.');
 save.type=load.type='button';status.setAttribute('role','status');
-for(const [key,p] of Object.entries(INTRO_PAGES))page.add(new Option(p.label,key));
-for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))page.add(new Option(label,key));
+const sectionPages=new Set(Object.values(SECTION_SLOTS).map(s=>s.page));
+for(const [key,p] of Object.entries(INTRO_PAGES))if(sectionPages.has(key))page.add(new Option(p.label,key));
+for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))if(!Object.hasOwn(INTRO_PAGES,key)&&sectionPages.has(key))page.add(new Option(label,key));
 baseline.append(currentPhoto,currentHeading,currentBody);
 card.append(previewPhoto,previewTitle,previewBody);
 editor.append(el('h4',null,'Current website section'),baseline,label('Section heading',title),label('Section copy',body),photoLabel,photoHelp,el('h4',null,'Draft card preview (not public)'),card,save);
