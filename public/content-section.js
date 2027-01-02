@@ -1,4 +1,4 @@
-import {SECTION_SLOTS,sectionBaseline,validSection} from './content-section-baseline.js';
+import {SECTION_SLOTS,sectionBaseline,validSection,EXTRA_SECTION_PAGES} from './content-section-baseline.js';
 import {INTRO_PAGES} from './content-intro-baseline.js';
 const el=(tag,id,text)=>{const n=document.createElement(tag);if(id)n.id=id;if(text)n.textContent=text;return n;};
 const section=el('section','content-section-panel'), h=el('h3',null,'Page sections & card drafts');
@@ -15,6 +15,7 @@ photo.setAttribute('aria-describedby','section-photo-help');
 const photoHelp=el('p','section-photo-help','Only images verified for the selected section are offered. A single choice means no alternative is verified yet.');
 save.type=load.type='button';status.setAttribute('role','status');
 for(const [key,p] of Object.entries(INTRO_PAGES))page.add(new Option(p.label,key));
+for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))page.add(new Option(label,key));
 baseline.append(currentPhoto,currentHeading,currentBody);
 card.append(previewPhoto,previewTitle,previewBody);
 editor.append(el('h4',null,'Current website section'),baseline,label('Section heading',title),label('Section copy',body),photoLabel,photoHelp,el('h4',null,'Draft card preview (not public)'),card,save);

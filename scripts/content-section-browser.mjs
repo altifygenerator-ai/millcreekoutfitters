@@ -73,6 +73,15 @@ try{
   assert.equal(await photo.locator('option').count(),1);assert.equal(await title.inputValue(),'Deluxe Cabin - Double Queen');
   await pages.selectOption('about');await load.click();await p.getByText('Original section loaded. No draft saved.').waitFor();
   assert.equal(await photo.isVisible(),false);assert.equal(await p.locator('#section-preview-photo').isVisible(),false);
+  await pages.selectOption('food-and-essentials');await load.click();await p.getByText('Original section loaded. No draft saved.').waitFor();
+  assert.equal(await title.inputValue(),'Combs Cafe & General Store');assert.equal(await photo.isVisible(),false);
+  await body.fill('Owner-reviewed cafe description.');deny=false;await save.click();await p.getByText('Section draft saved. Guest website unchanged.').waitFor();
+  await pages.selectOption('ride-your-own');await slots.selectOption('ride-your-own:frog-bayou');await load.click();await p.getByText('Original section loaded. No draft saved.').waitFor();
+  assert.equal(await photo.locator('option').count(),2);
+  await photo.selectOption('frog-falls-family.webp');assert.equal(await p.locator('#section-preview-photo').getAttribute('src'),'/media/frog-falls-family.webp');
+  await save.click();await p.getByText('Section draft saved. Guest website unchanged.').waitFor();
+  await load.click();await p.getByText('Saved section draft loaded.').waitFor();
+  assert.equal(await photo.inputValue(),'frog-falls-family.webp');
   assert.equal(await p.locator('#section-preview').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
   await p.evaluate(async()=>{(await import('/content-draft.js')).resetContentDrafts();});
   assert.equal(await p.locator('#section-editor').isVisible(),false);assert.equal(await load.isEnabled(),false);assert.deepEqual(errs,[]);

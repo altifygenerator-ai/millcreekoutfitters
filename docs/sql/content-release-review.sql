@@ -27,6 +27,16 @@ grant select on public.mc_content_release_design_review to service_role;
 grant update(active_release) on public.mc_content_release_design_review to service_role;
 grant select,insert on public.mc_content_release_snapshot_review to service_role;
 
+-- Private attachment review is isolated from the live/published content fields.
+create table public.mc_content_photo_attachment_review (
+ design_id uuid not null references public.mc_content_release_design_review(id),
+ slot text not null, revision uuid not null, draft_revision uuid not null, active_release uuid,
+ asset jsonb not null, primary key(design_id,slot)
+);
+alter table public.mc_content_photo_attachment_review enable row level security;
+revoke all on public.mc_content_photo_attachment_review from public,anon,authenticated,service_role;
+grant select,insert,update,delete on public.mc_content_photo_attachment_review to service_role;
+
 create function public.mc_content_release_review(p_design uuid,p_staff uuid,p_action text,p_expected_current uuid,p_preview jsonb,p_target uuid)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare d public.mc_content_release_design_review%rowtype; m jsonb; s jsonb; l jsonb:='{}'; item record;
@@ -48,6 +58,7 @@ begin
  m:=public.mc_content_release_manifest_review();
  if d.manifest_version is distinct from m->>'version' then raise exception 'design manifest mismatch'; end if;
  if p_action<>'preview' and p_expected_current is distinct from d.active_release then raise exception 'stale release pointer'; end if;
+ if p_action='publish' and exists(select 1 from public.mc_content_photo_attachment_review where design_id=p_design) then raise exception 'private photo attachments are not publishable; detach or complete approved promotion first'; end if;
 
  if p_action='rollback' then
   if d.active_release is null or p_target is not distinct from d.active_release then raise exception 'no previous release selected'; end if;
@@ -104,3 +115,58 @@ begin
 end $$;
 revoke all on function public.mc_content_release_review(uuid,uuid,text,uuid,jsonb,uuid) from public,anon,authenticated;
 grant execute on function public.mc_content_release_review(uuid,uuid,text,uuid,jsonb,uuid) to service_role;
+
+-- Attach a private candidate only to a saved exact-source revision, never to published content.
+create function public.mc_photo_attachment_review(p_design uuid,p_source text,p_staff uuid,p_slot text,p_action text,p_expected uuid,p_draft uuid,p_asset jsonb)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare d public.mc_content_release_design_review%rowtype; a public.mc_content_photo_attachment_review%rowtype;
+ m jsonb; slot_entry jsonb; v jsonb; dr uuid; v_key text; found_attachment boolean;
+begin
+ perform 1 from public.mc_staff where user_id=p_staff and active and role='owner' for share;
+ if not found then raise exception 'owner required' using errcode='42501'; end if;
+ select * into d from public.mc_content_release_design_review where id=p_design and active for update;
+ if not found or d.source_tree is distinct from p_source then raise exception 'approved source required'; end if;
+ perform 1 from public.mc_staff where user_id=d.approved_by and active and role='owner' for share;
+ if not found then raise exception 'design approval no longer active'; end if;
+ m:=public.mc_content_release_manifest_review();
+ if d.manifest_version is distinct from m->>'version' then raise exception 'design manifest mismatch'; end if;
+ v_key:=case when left(p_slot,6)='photo:' then 'presentation:'||substr(p_slot,7) else 'section:'||p_slot end;
+ slot_entry:=m->'entries'->v_key;
+ if slot_entry is null or jsonb_array_length(slot_entry->'photos')=0 then raise exception 'unknown photo location'; end if;
+ if slot_entry->>'kind'='presentation' then
+  v:=public.mc_presentation_draft_review(slot_entry->>'page',p_staff,slot_entry->>'sourceVersion',null,null,null);
+ elsif slot_entry->>'kind'='section' then
+  v:=public.mc_section_draft_review(p_slot,p_staff,slot_entry->>'sourceVersion',null,null,null,null);
+ else raise exception 'unknown photo location'; end if;
+ dr:=(v->>'revision')::uuid;
+ select * into a from public.mc_content_photo_attachment_review where design_id=p_design and slot=p_slot for update;
+ found_attachment:=found;
+ if p_action='read' then
+  if p_expected is not null or p_draft is not null or p_asset is not null then raise exception 'invalid read'; end if;
+ elsif p_action='attach' then
+  if p_expected is distinct from a.revision or dr is null or p_draft is distinct from dr then raise exception 'stale or missing saved draft'; end if;
+  if jsonb_typeof(p_asset) is distinct from 'object' or not(p_asset ?& array['status','design','source','slot','alt','sha256','assetId','width','height','size'])
+    or (select count(*) from jsonb_object_keys(p_asset))<>10 or p_asset->>'status' is distinct from 'staged-review-only'
+    or p_asset->>'design' is distinct from p_design::text or p_asset->>'source' is distinct from p_source or p_asset->>'slot' is distinct from p_slot
+    or coalesce(p_asset->>'assetId','') !~ '^[a-f0-9]{64}$' or coalesce(p_asset->>'sha256','') !~ '^[a-f0-9]{64}$'
+    or coalesce(p_asset->>'alt','')='' or char_length(p_asset->>'alt') not between 3 and 180 or p_asset->>'alt' ~ '[<>[:cntrl:]]'
+    or jsonb_typeof(p_asset->'width') is distinct from 'number' or jsonb_typeof(p_asset->'height') is distinct from 'number' or jsonb_typeof(p_asset->'size') is distinct from 'number'
+    or coalesce(p_asset->>'width','') !~ '^[0-9]{1,4}$' or coalesce(p_asset->>'height','') !~ '^[0-9]{1,4}$' or coalesce(p_asset->>'size','') !~ '^[0-9]{1,7}$'
+    or (p_asset->>'width')::int not between 1 and 1600 or (p_asset->>'height')::int not between 1 and 1600 or (p_asset->>'size')::int not between 1 and 1000000
+  then raise exception 'invalid candidate'; end if;
+  insert into public.mc_content_photo_attachment_review values(p_design,p_slot,gen_random_uuid(),dr,d.active_release,p_asset)
+   on conflict(design_id,slot) do update set revision=excluded.revision,draft_revision=excluded.draft_revision,active_release=excluded.active_release,asset=excluded.asset returning * into a;
+  found_attachment:=true;
+  insert into public.mc_audit(staff_id,action,details) values(p_staff,'content.photo.attach.review',jsonb_build_object('slot',p_slot,'revision',a.revision,'assetId',p_asset->>'assetId'));
+ elsif p_action='detach' then
+  if not found_attachment or p_expected is distinct from a.revision or p_draft is not null or p_asset is not null then raise exception 'stale or missing attachment'; end if;
+  delete from public.mc_content_photo_attachment_review where design_id=p_design and slot=p_slot;
+  insert into public.mc_audit(staff_id,action,details) values(p_staff,'content.photo.detach.review',jsonb_build_object('slot',p_slot,'revision',a.revision));
+  found_attachment:=false;
+ else raise exception 'unknown action'; end if;
+ return jsonb_build_object('slot',p_slot,'draftRevision',dr,'attachment',case when found_attachment then
+  jsonb_build_object('revision',a.revision,'draftRevision',a.draft_revision,'asset',a.asset,'stale',dr is distinct from a.draft_revision or d.active_release is distinct from a.active_release)
+  else null end);
+end $$;
+revoke all on function public.mc_photo_attachment_review(uuid,text,uuid,text,text,uuid,uuid,jsonb) from public,anon,authenticated;
+grant execute on function public.mc_photo_attachment_review(uuid,text,uuid,text,text,uuid,uuid,jsonb) to service_role;

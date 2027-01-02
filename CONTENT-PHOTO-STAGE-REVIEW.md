@@ -7,3 +7,29 @@ The pinned Supabase Storage SDK adapter checks the actual restricted, non-public
 Keep `MCO_ENABLE_CONTENT_PHOTO_STAGE_REVIEW` unset until a separate approved isolated preview project exists. The server also requires `VERCEL_ENV=preview`, existing staff/draft/release review flags, exact `MCO_CONTENT_RELEASE_REVIEW_ID` and `MCO_CONTENT_RELEASE_SOURCE_TREE`, `MCO_CONTENT_STAGE_BUCKET=mco-content-review-private`, and `MCO_CONTENT_STAGE_PROJECT_URL` matching the configured isolated Supabase instance. The bucket must be private, restricted to only image/webp and at most 1 MB. It must deny all browser-role direct access; verify bucket/object RLS, signed-out/manager cross-role reads and hosting rate limits before actual deployment testing. Never use the production database or public media bucket. Confirm private storage allowance/retention, approved design/source and actual photo ownership and subject mapping with the owner. An owner review is not a public release; persist candidate metadata with revision and immutable approved release, implement safe public rendering and rollback, and only then connect selected uploaded photos to editable drafts. Existing local photo choices remain unchanged. No real storage credentials, uploads, provider calls or production activation were performed in this review.
 
 The actual Sharp decoder and actual Storage SDK are exercised with synthetic image bytes and a local mock transport. Test cases cover orientation, resizing, metadata stripping, invalid input, preview gates, immutable replay, bucket restrictions and corrupted readback. Actual private storage and live authentication remain separate tests.
+
+### Revision-bound private photo attachment review
+
+In an isolated approved preview, save the relevant section or presentation
+draft, stage a new candidate, then load the saved-draft photo review. The
+owner can attach that exact staged candidate and see the normalized image
+in the private admin as a canvas preview. The authenticated no-cache
+endpoint validates the content hash, geometry, slot, design, source tree,
+alt and immutable private object again; no public URL is exposed. Attach
+and detach use the exact attachment revision, and attachment also checks
+the currently saved draft revision. Reload rechecks that evidence. Draft
+changes or a release-pointer change stale the attachment, and its image is
+withheld until reattached to the current revision. Logout clears the preview.
+
+The candidate-only SQL in content-release-review.sql independently checks
+owner, active approved design/source and manifest, serializes against the
+existing source-draft and release locks, and stores only private attachment
+metadata. It does not change any actual draft's local photo selection or
+published content. Release publication in the isolated review refuses
+while an attachment exists, avoiding silent omission of a chosen private
+image. Detaching never deletes the staged object or touches guest content.
+Rollback of an existing review release is independent of the sidecar.
+No public asset promotion, actual publish path or production provider/DB
+mutation is authorized. Connecting the private image to a public released
+page remains a distinct promotion/immutable release and verified rollback
+task.

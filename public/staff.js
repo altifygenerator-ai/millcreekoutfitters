@@ -1,3 +1,5 @@
+import {setBookingValueSession,resetBookingValue} from './booking-value-review.js';
+import {setRentalSession,resetRentalReview} from './rental-activity-review.js';
 import {setLedgerSession,resetLedgerReview} from './ledger-review.js';
 import {setWaitlistSession,resetWaitlistReview} from './waitlist-review.js';
 import {setPosSession,resetPosReview} from './staff-pos.js';
@@ -31,6 +33,8 @@ function reset() {
   resetPosReview();
   resetWaitlistReview();
   resetLedgerReview();
+  resetRentalReview();
+  resetBookingValue();
   if (widget !== undefined) window.turnstile.reset(widget);
 }
 logout.onclick = () => {
@@ -115,6 +119,8 @@ login.addEventListener('submit', async (e) => {
     setPosSession(accessToken);
     setWaitlistSession(accessToken);
     setLedgerSession(accessToken);
+    setRentalSession(accessToken);
+    setBookingValueSession(accessToken);
     overview.hidden = false;
     login.hidden = true;
     logout.hidden = false;

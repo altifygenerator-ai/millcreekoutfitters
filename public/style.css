@@ -1029,6 +1029,8 @@ summary {
 .office #photo-stage-form input[type=checkbox] { width:auto;max-width:100%;margin-inline:.35rem; }
 .office #photo-stage-form button { max-width:100%;width:fit-content;min-width:0;white-space:normal;box-sizing:border-box; }
 .office #photo-stage-receipt { min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal; }
+.office #photo-attachment-panel { min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box; }
+.office #photo-attachment-panel button,.office #photo-attachment-preview { min-width:0;max-width:100%;white-space:normal;box-sizing:border-box; }
 /* Front desk waitlist: scroll table independently on narrow phones. */
 .office #waitlist-panel,.office #waitlist-results { min-width:0;max-width:100%;box-sizing:border-box; }
 .office #waitlist-panel .import-table { max-width:100%;box-sizing:border-box;overflow-x:auto; }

@@ -41,3 +41,24 @@ end $$;
 revoke all on function public.mc_staff_ledger_review(uuid,date,date) from public,anon,authenticated,service_role;
 -- Deliberately no runtime service_role grant. An authorized isolated installation must grant
 -- execute to service_role only, after reviewing coverage. No grant to end-user roles.
+
+-- Both complete reporting periods share one statement snapshot; no overlapping date ranges.
+create function public.mc_staff_ledger_period_compare(p_staff uuid,p_period text)
+returns jsonb language plpgsql stable security invoker set search_path='' as $$
+declare local_day date:=(statement_timestamp() at time zone 'America/Chicago')::date;
+ current_first date; current_last date; prior_first date; prior_last date; boundary date;
+begin
+ perform public.mc_require_staff(p_staff,true);
+ if p_period='week' then
+  boundary:=date_trunc('week',local_day::timestamp)::date;
+  current_first:=boundary-7; current_last:=boundary-1; prior_first:=boundary-14; prior_last:=boundary-8;
+ elsif p_period='month' then
+  boundary:=date_trunc('month',local_day::timestamp)::date;
+  current_first:=(boundary-interval '1 month')::date;current_last:=boundary-1;
+  prior_first:=(boundary-interval '2 months')::date;prior_last:=current_first-1;
+ else raise exception 'invalid period' using errcode='22023';end if;
+ return jsonb_build_object('period',p_period,
+ 'current',public.mc_staff_ledger_review(p_staff,current_first,current_last),
+ 'prior',public.mc_staff_ledger_review(p_staff,prior_first,prior_last));
+end $$;
+revoke all on function public.mc_staff_ledger_period_compare(uuid,text) from public,anon,authenticated,service_role;

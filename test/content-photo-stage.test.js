@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { StorageClient } from '@supabase/storage-js';
-import {normalizePhoto,stageContentPhoto,photoStageConfig} from '../lib/content-photo-stage.js';
+import {normalizePhoto,stageContentPhoto,photoStageConfig,verifiedStagedBytes} from '../lib/content-photo-stage.js';
 const bucket='mco-content-review-private';
 const owner={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',role:'owner'};
 const options={design:'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',source:'a'.repeat(40),bucket,isolatedProject:'https://isolated-fixture.supabase.co'};
@@ -62,4 +62,16 @@ test('reject unknown slot, staff manager, missing rights, public or permissive b
  await assert.rejects(stageContentPhoto(input,{...owner,role:'manager'},options,f.storage));assert.equal(f.calls.length,0);
  for(const opts of [{publicBucket:true},{wrongMime:true}]){const f=fixture(opts);await assert.rejects(stageContentPhoto(input,owner,options,f.storage));assert.equal(f.calls.some(x=>x.method==='POST'),false);}
  const bad=fixture({corrupt:true});await assert.rejects(stageContentPhoto(input,owner,options,bad.storage),/stage not verified/);
+});
+
+test('private attachment preview revalidates binding and reads exact normalized bytes, rejecting corrupt or cross-slot data',async()=>{
+ const f=fixture(),receipt=await stageContentPhoto(input,owner,options,f.storage);
+ const bytes=await verifiedStagedBytes(receipt,options,input.slot,f.storage);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),receipt.sha256);
+ await assert.rejects(verifiedStagedBytes(receipt,options,'photo:home',f.storage));
+ await assert.rejects(verifiedStagedBytes({...receipt,alt:'Different description'},options,input.slot,f.storage));
+ await assert.rejects(verifiedStagedBytes({...receipt,width:receipt.width-1},options,input.slot,f.storage));
+ const key=[...f.objects.keys()][0];f.objects.set(key,Buffer.alloc(bytes.length));
+ await assert.rejects(verifiedStagedBytes(receipt,options,input.slot,f.storage),/candidate mismatch/);
+ assert.equal(f.calls.filter(x=>x.method==='POST').length,1);
 });

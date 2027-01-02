@@ -1,4 +1,5 @@
 // Literal approved-review source text and local media; no published page mutation.
+export const EXTRA_SECTION_PAGES=Object.freeze({"food-and-essentials":"Food & essentials","ride-your-own":"Ride your own","group-tours":"Group tours"});
 export const SECTION_SLOTS=Object.freeze({
   "home:guided-tours": {
     "page": "home",
@@ -309,6 +310,235 @@ export const SECTION_SLOTS=Object.freeze({
     "photo": null,
     "choices": [],
     "sourceVersion": "16b9360e652577c585db61a677ada9e4badaa7d70f695afeec4a2c4d3208e1f9"
+  },
+  "home:basecamp": {
+    "page": "home",
+    "selector": "main section[aria-labelledby='basecamp-heading']",
+    "title": "Your Basecamp for Ozark Trail Riding",
+    "body": "We're located in Combs, about 35 minutes from Fayetteville. Ride straight from camp into the Mill Creek OHV trail system without trailering.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "250a3997c16ab0021e85a5f94713f806c5dc3be4ac93f39d71fa7f828b986d70"
+  },
+  "home:meet-the-team": {
+    "page": "home",
+    "selector": "main section[aria-labelledby='about-heading']",
+    "title": "Meet the People Who Know These Trails",
+    "body": "Silas founded Mill Creek Outfitters to share his love of ATV riding and provide a comfortable basecamp for Northwest Arkansas adventures.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "266160f6f20af96e232095a4252604a72e3424456ff025387f572eaa966f5711"
+  },
+  "about:founder": {
+    "page": "about",
+    "selector": "main > .guest-section:nth-of-type(1)",
+    "title": "Meet the Founder",
+    "body": "Hello Adventurers! My name is Silas and I am the founder of Mill Creek Outfitters. I've worked for 20 years as a Registered Nurse here in Arkansas and as a travel nurse across the country. I've always had a love for the outdoors and ATV riding and have developed a strong desire to share those experiences with others. My goal is to provide you with a comfortable and convenient basecamp for your various Northwest Arkansas adventures!",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "46d89e8956b70e40717970283962730254f83d13637a07fb5997dfc06f0a678a"
+  },
+  "food-and-essentials:combs-cafe": {
+    "page": "food-and-essentials",
+    "selector": "main > .guest-section:nth-of-type(2)",
+    "title": "Combs Cafe & General Store",
+    "body": "Next door to the campground. Breakfast, burgers and daily specials.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "8cd4834f2f3dfe5305f5c11294146504e3b51321bc8236e57797c3781c1a450d"
+  },
+  "food-and-essentials:aharts-store": {
+    "page": "food-and-essentials",
+    "selector": "main > .guest-section:nth-of-type(3)",
+    "title": "Ahart’s Country Store",
+    "body": "A nearby stop for food, fuel, ice, snacks and other supplies, next to Dollar General.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "55c02dd5dc010244e396754b4171d0265ffc0e9650397a4a386363c92207d776"
+  },
+  "food-and-essentials:pig-trail-cafe": {
+    "page": "food-and-essentials",
+    "selector": "main > .guest-section:nth-of-type(4)",
+    "title": "Pig Trail Bypass Country Cafe",
+    "body": "Burgers, sandwiches and other comfort food.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "3017ac3c13d7c9dc93fcd6f89562f607e6915846e1608c0666fdbca568185452"
+  },
+  "food-and-essentials:dollar-general": {
+    "page": "food-and-essentials",
+    "selector": "main > .guest-section:nth-of-type(5)",
+    "title": "Dollar General",
+    "body": "Drinks, snacks and supplies.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "4efdd8a8e8a5bfd0115ade0b382a320d7ebccfb5d419ebc0e36d82fb9736d8a7"
+  },
+  "ride-your-own:why-guide": {
+    "page": "ride-your-own",
+    "selector": "main > .guest-section:nth-of-type(1)",
+    "title": "Why Ride With a Guide?",
+    "body": "A local guide helps you connect the trails and find the waterfalls, overlooks and historic stops along the route.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "f27239f6eb8b16538218ed985a322d1c2b36b14c747fa4093e9d04149102423d"
+  },
+  "group-tours:plan-group": {
+    "page": "group-tours",
+    "selector": "main > .guest-section:nth-of-type(2)",
+    "title": "Plan Your Group Event",
+    "body": "Tell us how many people and machines you have, your dates and the type of ride you’re looking for.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "1c9a67e6688b865ec8221b01d738141e410a5e29e7adc339ce0d1b36b41eb2dc"
+  },
+  "ride-your-own:blue-loop": {
+    "page": "ride-your-own",
+    "selector": "main .guest-card-grid article:nth-child(1)",
+    "title": "Blue Loop Tour",
+    "body": "A scenic ride to waterfalls, rock formations and overlooks on the north end of the trail system. Good for first-time riders and families.",
+    "photo": "blue-loop.webp",
+    "choices": [
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ]
+    ],
+    "sourceVersion": "ff58f9c2d6b541a218fd53216a5f3111640056712f4e0732c5b3cd32bd2c78d8"
+  },
+  "ride-your-own:frog-bayou": {
+    "page": "ride-your-own",
+    "selector": "main .guest-card-grid article:nth-child(2)",
+    "title": "Frog Bayou Falls Tour",
+    "body": "Ride through the forest to Frog Bayou Falls, with creek crossings and time to stop and explore.",
+    "photo": "frog.webp",
+    "choices": [
+      [
+        "frog.webp",
+        "Waterfall in the Ozarks"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Family at Frog Bayou Falls"
+      ]
+    ],
+    "sourceVersion": "75c0e1a13683b433d4126155e1153ea0293aaa572aa63836199fa30156dbca0d"
+  },
+  "ride-your-own:mountain-fork": {
+    "page": "ride-your-own",
+    "selector": "main .guest-card-grid article:nth-child(3)",
+    "title": "60 Foot Falls & Mountain Fork Creek Falls Tour",
+    "body": "A longer guided route with two major waterfall stops, creek crossings and Hanging Rock overlook.",
+    "photo": "mountain.webp",
+    "choices": [
+      [
+        "mountain.webp",
+        "Waterfall along the Mountain Fork Creek route"
+      ]
+    ],
+    "sourceVersion": "a9549bdc26ac2b6963ddabee35b7550b209194e2d32603a88c65c1f4809d8fbb"
+  },
+  "ride-your-own:oark-loop": {
+    "page": "ride-your-own",
+    "selector": "main .guest-card-grid article:nth-child(4)",
+    "title": "Oark Loop Full Day Tour",
+    "body": "Take forest trails and Arkansas backroads to lunch at the historic Oark General Store.",
+    "photo": "oark.webp",
+    "choices": [
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ]
+    ],
+    "sourceVersion": "f8c12a99b16a808af1abc7a36aad9121aea16c3c7cd3089b41161124abee9dfd"
+  },
+  "ride-your-own:bigfoot": {
+    "page": "ride-your-own",
+    "selector": "main .guest-card-grid article:nth-child(5)",
+    "title": "Bigfoot / Ozark Heritage Tour",
+    "body": "An all-day ride with unusual tracks, Civil War-era history, caves, overlooks and a stop at Oark.",
+    "photo": "bigfoot-ride.webp",
+    "choices": [
+      [
+        "bigfoot-ride.webp",
+        "Tracks photographed along the route"
+      ]
+    ],
+    "sourceVersion": "adc5baab891eba88d2337c624cc7d598a6bd7e5cfe8e1714ea5005c774fb44ca"
+  },
+  "group-tours:blue-loop": {
+    "page": "group-tours",
+    "selector": "main .guest-card-grid article:nth-child(1)",
+    "title": "Blue Loop Tour",
+    "body": "A scenic ride to waterfalls, rock formations and overlooks on the north end of the trail system. Good for first-time riders and families.",
+    "photo": "blue-loop.webp",
+    "choices": [
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ]
+    ],
+    "sourceVersion": "c808f4700d5d2cdec410b5dc861552e9e34bc19f28ad7866a221ce52dfa58f99"
+  },
+  "group-tours:frog-bayou": {
+    "page": "group-tours",
+    "selector": "main .guest-card-grid article:nth-child(2)",
+    "title": "Frog Bayou Falls Tour",
+    "body": "Ride through the forest to Frog Bayou Falls, with creek crossings and time to stop and explore.",
+    "photo": "frog.webp",
+    "choices": [
+      [
+        "frog.webp",
+        "Waterfall in the Ozarks"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Family at Frog Bayou Falls"
+      ]
+    ],
+    "sourceVersion": "1fca2ecacff63c85d34931eaec5dfe28064d233275dd1c122163c15242e98c50"
+  },
+  "group-tours:mountain-fork": {
+    "page": "group-tours",
+    "selector": "main .guest-card-grid article:nth-child(3)",
+    "title": "60 Foot Falls & Mountain Fork Creek Falls Tour",
+    "body": "A longer guided route with two major waterfall stops, creek crossings and Hanging Rock overlook.",
+    "photo": "mountain.webp",
+    "choices": [
+      [
+        "mountain.webp",
+        "Waterfall along the Mountain Fork Creek route"
+      ]
+    ],
+    "sourceVersion": "f17a29acb7ce8374f8dce9a695935c19818ae5ce6305869e59671c5e5c98e2bc"
+  },
+  "group-tours:oark-loop": {
+    "page": "group-tours",
+    "selector": "main .guest-card-grid article:nth-child(4)",
+    "title": "Oark Loop Full Day Tour",
+    "body": "Take forest trails and Arkansas backroads to lunch at the historic Oark General Store.",
+    "photo": "oark.webp",
+    "choices": [
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ]
+    ],
+    "sourceVersion": "d672ae8726f0dfdbbc2d4abf76ba714a90f2a1e3e07769a167b02832052ddb33"
+  },
+  "group-tours:bigfoot": {
+    "page": "group-tours",
+    "selector": "main .guest-card-grid article:nth-child(5)",
+    "title": "Bigfoot / Ozark Heritage Tour",
+    "body": "An all-day ride with unusual tracks, Civil War-era history, caves, overlooks and a stop at Oark.",
+    "photo": "bigfoot-ride.webp",
+    "choices": [
+      [
+        "bigfoot-ride.webp",
+        "Tracks photographed along the route"
+      ]
+    ],
+    "sourceVersion": "b6db345aad5f7448c1a00683e4f88152e1c852f78e12c643885387f4bab4d525"
   }
 });
 

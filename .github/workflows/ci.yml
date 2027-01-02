@@ -21,6 +21,8 @@ jobs:
           node scripts/content-photo-stage-browser.mjs
           node scripts/waitlist-review-browser.mjs
           node scripts/ledger-review-browser.mjs
+          node scripts/rental-activity-browser.mjs
+          node scripts/booking-value-browser.mjs
           node scripts/staff-pos-browser.mjs
           node scripts/booking-search-browser.mjs
           node scripts/guest-bright-review-browser.mjs

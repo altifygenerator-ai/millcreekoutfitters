@@ -9,9 +9,9 @@ import handler from '../api/content-draft.js';
 const owner=crypto.randomUUID(),manager=crypto.randomUUID(),employee=crypto.randomUUID();
 const id='home:guided-tours',base=sectionBaseline(id);
 const keys=Object.keys(SECTION_SLOTS);
-test('20 scoped section drafts cover seven core pages; exact source versions and local photo choices',()=>{
- assert.equal(keys.length,20);
- assert.equal(new Set(keys.map(k=>SECTION_SLOTS[k].page)).size,7);
+test('39 scoped section drafts cover ten pages; exact source versions and local photo choices',()=>{
+ assert.equal(keys.length,39);
+ assert.equal(new Set(keys.map(k=>SECTION_SLOTS[k].page)).size,10);
  for(const [slot,v] of Object.entries(SECTION_SLOTS)){
   const {sourceVersion,...manifest}=v;
   assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),sourceVersion);

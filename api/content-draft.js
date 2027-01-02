@@ -23,6 +23,7 @@ export default async function handler(req,res){
     if(input?.scope==='presentation')return await presentationDraft(req,res,cfg,staff);
     if(input?.scope==='section')return await sectionDraft(req,res,cfg,staff);
     if(input?.scope==='release-preview')return await releasePreview(req,res,cfg,staff);
+    if(input?.scope==='photo-attachment')return await (await import('../lib/content-photo-stage.js')).photoAttachment(req,res,cfg,staff);
     if(input?.scope==='photo-stage')return await (await import('../lib/content-photo-stage.js')).contentPhotoStage(req,res,cfg,staff);
     if(!exact(input,req.method==='GET'?'page':'expectedRevision,headline,intro,page')||typeof input.page!=='string'||!Object.hasOwn(INTRO_PAGES,input.page))
       return respond(res,400,{error:'Select a supported website page'});
