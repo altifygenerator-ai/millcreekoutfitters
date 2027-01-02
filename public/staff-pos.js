@@ -1,7 +1,9 @@
+import {initSetupReview} from './pos-setup-review.js';
 import {validateCatalog,reviewCart,reviewCashTender} from './pos-cart.js';
 const panel=document.querySelector('#pos-panel'),load=document.querySelector('#pos-load'),
  status=document.querySelector('#pos-status'),table=document.querySelector('#pos-table tbody'),
  total=document.querySelector('#pos-total');
+const setupReview=initSetupReview(document);
 const tenderPanel=document.createElement('div');tenderPanel.hidden=true;tenderPanel.id='pos-cash-preview';
 const tenderLabel=document.createElement('label');tenderLabel.textContent='Cash tender (review only) ';
 const tender=document.createElement('input');tender.type='text';tender.inputMode='decimal';tender.maxLength=9;
@@ -13,8 +15,8 @@ let token='',catalog=null,generation=0,currentQuote=null;
 const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
 function clearTender(){currentQuote=null;tender.value='';tenderResult.textContent='';tenderPanel.hidden=true;}
 function clear(){generation++;catalog=null;clearTender();table.replaceChildren();total.textContent='';status.textContent='';load.disabled=!token;}
-export function resetPosReview(){token='';clear();panel.open=false;}
-export function setPosSession(accessToken){token=accessToken;clear();}
+export function resetPosReview(){token='';clear();setupReview.reset();panel.open=false;}
+export function setPosSession(accessToken){token=accessToken;clear();setupReview.setSession(accessToken);}
 function render(){
  table.replaceChildren();total.textContent='';
  for(const p of catalog.products){

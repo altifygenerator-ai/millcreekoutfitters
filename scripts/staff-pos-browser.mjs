@@ -3,14 +3,20 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {SOURCE_CATALOG} from '../lib/pos-source-catalog.js';
 const root=resolve('public');
 const productId=crypto.randomUUID(),version=crypto.randomUUID();
 const catalog={version,products:[{productId,sku:'TEST',name:'Fixture only',unitCents:105,stock:5,taxBps:850}]};
-let deny=false,requests=[];
+let deny=false,requests=[],setupRequests=[];
 const srv=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  const json=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(body));};
  if(path==='/api/challenge')return json(503,{});
+ if(path==='/api/pos-setup-review'){
+  setupRequests.push(req.method);
+  if(deny||req.headers.authorization!=='Bearer fixture')return json(503,{});
+  return json(200,SOURCE_CATALOG);
+ }
  if(path==='/api/pos-review'){
   requests.push(req.method);
   if(deny||req.headers.authorization!=='Bearer fixture')return json(503,{});
@@ -27,7 +33,7 @@ let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});
  for(const width of [1440,390]){
-  deny=false;requests=[];
+  deny=false;requests=[];setupRequests=[];
   const page=await browser.newPage({viewport:{width,height:900}});page.setDefaultTimeout(10000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -44,10 +50,28 @@ try{
   await qty.fill('6');assert.equal(await tot.textContent(),'Enter valid quantities within stock.');
   assert.equal(await tender.isVisible(),false);assert.equal(await tender.inputValue(),'');
   assert.deepEqual(requests,['GET']);
+  await page.locator('#pos-setup-panel summary').click();
+  await page.locator('#pos-setup-load').click();
+  await page.getByText('16 source prices loaded.',{exact:false}).waitFor();
+  assert.equal(await page.locator('#pos-setup-table tbody tr').count(),16);
+  const opening=page.getByRole('textbox',{name:'Opening quantity for Kids T-shirts'});
+  await opening.fill('1.5');assert.equal(await page.locator('#pos-setup-export').isEnabled(),false);
+  await opening.fill('0');assert.equal(await page.locator('#pos-setup-export').isEnabled(),true);
+  const fuel=page.getByRole('textbox',{name:'Estimate gallons for 91 octane gasoline'});
+  await fuel.fill('12.345');await page.getByText('$61.73 before tax (estimate only).').waitFor();
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#pos-setup-export').click();const download=await downloadPromise;
+  assert.equal(download.suggestedFilename(),'mill-creek-stock-review.csv');
+  const csv=await readFile(await download.path(),'utf8');
+  assert.ok(csv.includes('"2000","each","0","UNCONFIRMED","HOLD"'));
+  assert.equal(csv.trim().split('\r\n').length,17);
+  assert.deepEqual(setupRequests,['GET']);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+
   deny=true;await load.click();await page.getByText('Verified catalog unavailable. No sale or payment has been recorded.').waitFor();
   assert.equal(await qty.count(),0);assert.equal(await tot.textContent(),'');assert.equal(await tender.isVisible(),false);
   await page.evaluate(async()=>{(await import('/staff-pos.js')).resetPosReview();});
-  assert.equal(await load.isEnabled(),false);assert.deepEqual(errors,[]);
+  assert.equal(await load.isEnabled(),false);assert.equal(await page.locator('#pos-setup-load').isEnabled(),false);assert.equal(await page.locator('#pos-setup-table tbody tr').count(),0);assert.deepEqual(errors,[]);
   assert.deepEqual(requests,['GET','GET']);await page.close();
   console.log('Staff POS review fixture passed at '+width+'px: catalog, quantity, separate tax, exact total, cash change/shortfall preview, denial and reset; read only.');
  }

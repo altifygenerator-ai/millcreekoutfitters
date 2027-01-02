@@ -105,3 +105,30 @@ runtime grants or operational POS flag is added. Native and WASM disposable
 fixtures verify labels remain accurate after inventory changes, role denial
 and partial/full returns. Actual authorized receipt read/print/delivery and
 cash sale/refund posting are still required before live use.
+
+## January 2 source catalog setup worksheet
+
+Silas's shared Store Inventory & Retail Price List was recovered on January 1.
+There are 16 exact priced rows: 14 whole-unit products and two per-gallon fuel
+products. The proposed SKU labels are not existing merchant identifiers. The
+actual source catalog has no opening counts or tax evidence. The private GET
+endpoint additionally requires MCO_ENABLE_POS_SETUP_REVIEW and owner identity;
+it is not a public storefront, inventory import or payment endpoint.
+
+The owner worksheet lets staff enter actual opening counts and download a
+review CSV while retaining blank counts as unknown and an explicitly counted
+zero as zero. All rows remain HOLD and tax UNCONFIRMED. Gasoline and propane
+accept up to three decimal places for pre-tax subtotal estimates, with integer
+milli-gallon arithmetic and half-up cent rounding. This is only a calculator,
+not a sale quote or post. No stock/tax assumptions, no production schema or
+new runtime write grants. The existing native stock, sale and receipt
+quantities are integers, so measured sales require a separate approved
+immutable unit-scale design, actual tax treatment, stock measurement and
+safe sale/return ledger reconciliation before live activation. Do not model
+a gallon as a single retail item or artificially multiply inventory.
+
+Owners must confirm exact size/color variants where stock needs separate
+tracking, opening counts, tax applicability (including any fuel/propane
+requirements) and how the merchant prices metered quantities. The cash
+and Stripe accounting work already supports line classification in review;
+do not duplicate QuickBooks postings where the official connector owns them.

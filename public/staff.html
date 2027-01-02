@@ -168,6 +168,14 @@
           <p id="pos-status" role="status"></p>
           <div class="import-table"><table id="pos-table"><thead><tr><th>SKU</th><th>Item</th><th>Price</th><th>In stock</th><th>Tax</th><th>Quantity</th></tr></thead><tbody></tbody></table></div>
           <p id="pos-total" role="status"></p>
+          <details id="pos-setup-panel">
+            <summary>Owner stock count and price list</summary>
+            <p>Prepare opening stock from Silas’s price list. The quantities and fuel estimate are local only; no inventory or payments are recorded. Download the worksheet for review before activating the catalog.</p>
+            <button id="pos-setup-load" type="button" disabled>Load source price list</button>
+            <p id="pos-setup-status" role="status"></p>
+            <div class="import-table"><table id="pos-setup-table"><thead><tr><th>Category</th><th>Item</th><th>Price</th><th>Opening quantity</th><th>Fuel estimate</th></tr></thead><tbody></tbody></table></div>
+            <button id="pos-setup-export" type="button" disabled>Download count worksheet</button>
+          </details>
         </details>
         <details id="totals-panel">
           <summary>Reservation and store totals</summary>
