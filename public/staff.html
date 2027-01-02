@@ -20,7 +20,7 @@
       <section class="signin">
         <form id="login" method="post" action="/api/session">
           <h1>Staff sign-in</h1>
-          <p>Read-only preview for owners and managers.</p>
+          <p>Front desk access for owners and managers. Reservation changes are available only after activation.</p>
           <label>Email<input type="email" name="email" required autocomplete="username" /></label
           ><label
             >Password<input type="password" name="password" required autocomplete="current-password"
@@ -79,7 +79,52 @@
               <table id="calendar-table"><thead><tr></tr></thead><tbody></tbody></table>
             </div>
             <p id="calendar-detail" role="status"></p>
+            <button id="calendar-arrive" type="button" hidden>Record lodging check-in</button>
+            <button id="calendar-complete" type="button" hidden>Complete lodging reservation</button>
+            <p id="calendar-arrival-status" role="status"></p>
           </div>
+        </details>
+        <details id="waitlist-panel">
+          <summary>Waitlist review</summary>
+          <p>Upcoming waiting and previously notified requests recorded in this system. No availability is checked, no guest is notified, and no reservation is made. Existing Peek requests may not be included.</p>
+          <div class="filters"><label>Period<select id="waitlist-days"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label><button id="waitlist-load" type="button" disabled>Load waitlist</button></div>
+          <p id="waitlist-message" role="status"></p>
+          <div id="waitlist-results" hidden><label>Category<select id="waitlist-kind"><option value="">All categories</option><option value="campsite">Campsites</option><option value="cabin">Cabins</option><option value="atv">UTVs</option><option value="activity">Tours and activities</option></select></label>
+            <div class="import-table" tabindex="0" role="region" aria-label="Waitlist requests, horizontally scrollable"><table id="waitlist-table"><thead><tr><th>Guest</th><th>Category</th><th>Requested unit</th><th>Starts (CT)</th><th>Ends (CT)</th><th>Qty</th><th>Requested (CT)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </details>
+        <details id="ledger-panel">
+          <summary>Recorded payments and refunds</summary>
+          <p>Native ledger entries only, by the date they were recorded in Central Time. These are not verified bank deposits, profit, tax reports, or complete Peek or Stripe settlements. A refund recorded today may relate to an earlier payment.</p>
+          <form id="ledger-form" class="filters calendar-filters">
+            <label>From<input type="date" name="start" required></label>
+            <label>Through<input type="date" name="end" required></label>
+            <button id="ledger-load" type="submit" disabled>Load ledger</button>
+          </form>
+          <div class="filters"><button id="ledger-week" type="button" disabled>Last two full weeks</button><button id="ledger-month" type="button" disabled>Last two full months</button></div>
+          <p id="ledger-comparison" role="status"></p>
+          <p id="ledger-message" role="status"></p>
+          <div id="ledger-results" hidden>
+            <div class="import-table" tabindex="0" role="region" aria-label="Recorded ledger, horizontally scrollable">
+              <table><thead><tr><th>Ledger</th><th>Method</th><th>Recorded gross</th><th>Recorded refunds</th><th>Net recorded</th><th>Pending entries</th><th>Review entries</th></tr></thead><tbody></tbody></table>
+            </div>
+            <p>Gross includes entries currently marked succeeded or refunded. Pending and review entries are excluded from gross; failed entries are excluded. No external provider was checked.</p>
+            <button id="ledger-export" type="button">Download ledger CSV</button>
+          </div>
+        </details>
+        <details id="rental-panel">
+          <summary>Rental activity by category and resource</summary>
+          <p>Native reservation service dates in Central Time. Counts show current reservation states, not when a cancellation occurred. Category totals deduplicate bookings, so do not sum counts across categories. Booked nights and hours use scheduled intervals of confirmed/completed allocations only, not actual occupancy; maintenance, turnaround and external blocks are excluded. Historical Peek coverage is not verified.</p>
+          <form class="filters calendar-filters"><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><button type="submit" disabled>Load rental activity</button></form>
+          <p role="status"></p>
+          <div id="rental-results" hidden><p></p><div class="import-table" tabindex="0" role="region" aria-label="Rental activity, horizontally scrollable"><table><thead><tr><th>Category</th><th>Resource</th><th>Confirmed</th><th>Completed</th><th>Held</th><th>Cancelled</th><th>Expired</th><th>Booked allocations</th><th>Booked nights</th><th>Booked hours</th></tr></thead><tbody></tbody></table></div></div>
+        </details>
+        <details id="booking-value-panel">
+          <summary>Booking origin and booked charges by resource</summary>
+          <p>Compare booking creation periods (Central Time). Source counts include all native booking states. Amounts cover confirmed/completed bookings only when every booking has reconciled original native price lines. These are full recorded pre-tax booked charges, not service-period revenue, settled cash, profit, or complete historical receipts. Do not add category and resource totals together.</p>
+          <form class="filters calendar-filters"><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><button type="submit" disabled>Load booking values</button></form>
+          <p role="status"></p><div id="booking-value-results" hidden><p></p><div class="import-table" tabindex="0" role="region" aria-label="Booking sources"><table id="booking-value-sources"><thead><tr><th>Source</th><th>Native records created</th></tr></thead><tbody></tbody></table></div>
+          <div id="booking-value-amount-scroll" hidden class="import-table" tabindex="0" role="region" aria-label="Booked charges"><table id="booking-value-amounts"><thead><tr><th>Category</th><th>Resource</th><th>Recorded pre-tax booked charges</th></tr></thead><tbody></tbody></table></div></div>
         </details>
         <details id="migration-panel">
           <summary>Peek migration review</summary>
@@ -114,6 +159,40 @@
               <table id="migration-rates"><thead><tr><th>Product</th><th>Duration</th><th>Option</th><th>Price</th><th>Deposit as captured</th><th>Review</th></tr></thead><tbody></tbody></table>
             </div>
           </div>
+        </details>
+        <details id="content-panel">
+          <summary>Website copy drafts</summary>
+          <p>Edit the heading and opening paragraph. Save for review only; the guest site stays unchanged.</p>
+          <label>Page <select id="content-page"></select></label>
+          <button id="content-load" type="button" disabled>Load draft</button>
+          <p id="content-status" role="status"></p>
+          <div id="content-editor" hidden>
+            <h3>Current site copy</h3>
+            <p id="content-baseline-headline"></p><p id="content-baseline-intro"></p>
+            <form id="content-form">
+              <label>Headline <input name="headline" required maxlength="180"></label>
+              <label>Opening paragraph <textarea name="intro" required maxlength="1200" rows="5"></textarea></label>
+              <h3>Draft preview (text only)</h3>
+              <h4 id="content-preview-heading"></h4><p id="content-preview-intro"></p>
+              <button type="submit" id="content-save" disabled>Save draft for review</button>
+            </form>
+          </div>
+        </details>
+        <details id="pos-panel">
+          <summary>Store cart review</summary>
+          <p>Use reviewed store stock and prices to check a cart before payment. This panel does not record a sale, reserve stock or charge a card.</p>
+          <button id="pos-load" type="button" disabled>Load reviewed catalog</button>
+          <p id="pos-status" role="status"></p>
+          <div class="import-table"><table id="pos-table"><thead><tr><th>SKU</th><th>Item</th><th>Price</th><th>In stock</th><th>Tax</th><th>Quantity</th></tr></thead><tbody></tbody></table></div>
+          <p id="pos-total" role="status"></p>
+          <details id="pos-setup-panel">
+            <summary>Owner stock count and price list</summary>
+            <p>Prepare opening stock from Silas’s price list. The quantities and fuel estimate are local only; no inventory or payments are recorded. Download the worksheet for review before activating the catalog.</p>
+            <button id="pos-setup-load" type="button" disabled>Load source price list</button>
+            <p id="pos-setup-status" role="status"></p>
+            <div class="import-table"><table id="pos-setup-table"><thead><tr><th>Category</th><th>Item</th><th>Price</th><th>Opening quantity</th><th>Fuel estimate</th></tr></thead><tbody></tbody></table></div>
+            <button id="pos-setup-export" type="button" disabled>Download count worksheet</button>
+          </details>
         </details>
         <details id="totals-panel">
           <summary>Reservation and store totals</summary>
