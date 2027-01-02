@@ -30,3 +30,5 @@ environment, actual provider/account identity, source snapshot/readback,
 owner decisions and operational rollback. Preview-only tests use synthetic
 data, not an authorization to change hosted schema, publish copy, accept
 bookings, collect money, send emails or switch the domain.
+
+**Stripe sandbox readiness:** verified correct test merchant access; local CLI-forwarded signed receiver and synthetic native booking runner staged (see STRIPE-LOCAL-SANDBOX-REVIEW.md). Actual test key, CLI signing secret, return preview and real sandbox event proof still required; no public webhook or production activation.
