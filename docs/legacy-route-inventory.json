@@ -1,0 +1,158 @@
+{
+  "source": "https://www.millcreekoutfitters.com/sitemap.xml",
+  "observedOn": "2026-12-27",
+  "routes": [
+    {
+      "path": "/camping/full-hookup-rv-sites",
+      "kind": "guest"
+    },
+    {
+      "path": "/camping/water-and-electric-rv-tent-sites",
+      "kind": "guest"
+    },
+    {
+      "path": "/lodging/deluxe-cabin-double-queen",
+      "kind": "guest"
+    },
+    {
+      "path": "/lodging/deluxe-cabin-single-queen",
+      "kind": "guest"
+    },
+    {
+      "path": "/lodging/rustic-cabins",
+      "kind": "guest"
+    },
+    {
+      "path": "/lodging/bunk-cabins",
+      "kind": "guest"
+    },
+    {
+      "path": "/activity/blue-loop-scenic-tour",
+      "kind": "guest"
+    },
+    {
+      "path": "/activity/frog-bayou-falls-tour",
+      "kind": "guest"
+    },
+    {
+      "path": "/activity/60-foot-mountain-fork-creek-falls-tour",
+      "kind": "guest"
+    },
+    {
+      "path": "/activity/oark-loop-full-day-tour",
+      "kind": "guest"
+    },
+    {
+      "path": "/bigfoot-tracks-and-ozark-heritage-tour",
+      "kind": "guest"
+    },
+    {
+      "path": "/cabins",
+      "kind": "guest"
+    },
+    {
+      "path": "/terms-of-service",
+      "kind": "legal"
+    },
+    {
+      "path": "/lodging",
+      "kind": "guest"
+    },
+    {
+      "path": "/group-tours",
+      "kind": "guest"
+    },
+    {
+      "path": "/contact",
+      "kind": "guest"
+    },
+    {
+      "path": "/disclaimer",
+      "kind": "legal"
+    },
+    {
+      "path": "/utv-rentals",
+      "kind": "guest"
+    },
+    {
+      "path": "/about-the-property",
+      "kind": "guest"
+    },
+    {
+      "path": "/blog",
+      "kind": "archive"
+    },
+    {
+      "path": "/events",
+      "kind": "archive"
+    },
+    {
+      "path": "/ozark-trail-map",
+      "kind": "guest"
+    },
+    {
+      "path": "/faq",
+      "kind": "guest"
+    },
+    {
+      "path": "/guided-tours",
+      "kind": "guest"
+    },
+    {
+      "path": "/cookie-policy",
+      "kind": "legal"
+    },
+    {
+      "path": "/ride-your-own",
+      "kind": "guest"
+    },
+    {
+      "path": "/camping-and-rv-sites",
+      "kind": "guest"
+    },
+    {
+      "path": "/mill-creek-ohv-trail-system",
+      "kind": "guest"
+    },
+    {
+      "path": "/gallery",
+      "kind": "guest"
+    },
+    {
+      "path": "/food-and-essentials",
+      "kind": "guest"
+    },
+    {
+      "path": "/about",
+      "kind": "guest"
+    },
+    {
+      "path": "/things-to-do",
+      "kind": "guest"
+    },
+    {
+      "path": "/",
+      "kind": "guest"
+    },
+    {
+      "path": "/privacy-policy",
+      "kind": "legal"
+    },
+    {
+      "path": "/ozark-st-francis-national-forest-ohv-trail-system",
+      "kind": "guest"
+    },
+    {
+      "path": "/what-to-wear-utv-rental-ozarks",
+      "kind": "archive"
+    },
+    {
+      "path": "/how-to-prepare-your-rv-for-a-trip-to-the-ozarks",
+      "kind": "archive"
+    },
+    {
+      "path": "/beginner-s-guide-what-to-know-before-your-first-utv",
+      "kind": "archive"
+    }
+  ]
+}
