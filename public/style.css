@@ -1041,3 +1041,7 @@ summary {
 .office #ledger-panel .import-table,.office #ledger-form input,.office #ledger-form button {min-width:0;max-width:100%;box-sizing:border-box;}
 .office #ledger-form label {min-width:0;}
 .office #ledger-panel .import-table {overflow-x:auto;}
+
+.office #section-editor.gallery-review img,.office #release-preview-view figure img{object-fit:contain;background:#f1f1f1}
+.office #release-preview-view figure{margin:0;max-width:100%}
+.office #release-preview-view figcaption{overflow-wrap:anywhere;padding:.4rem 0}

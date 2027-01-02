@@ -9,9 +9,9 @@ import handler from '../api/content-draft.js';
 const owner=crypto.randomUUID(),manager=crypto.randomUUID(),employee=crypto.randomUUID();
 const id='home:guided-tours',base=sectionBaseline(id);
 const keys=Object.keys(SECTION_SLOTS);
-test('39 scoped section drafts cover ten pages; exact source versions and local photo choices',()=>{
- assert.equal(keys.length,39);
- assert.equal(new Set(keys.map(k=>SECTION_SLOTS[k].page)).size,10);
+test('65 scoped section drafts cover twelve pages; exact source versions and local photo choices',()=>{
+ assert.equal(keys.length,65);
+ assert.equal(new Set(keys.map(k=>SECTION_SLOTS[k].page)).size,12);
  for(const [slot,v] of Object.entries(SECTION_SLOTS)){
   const {sourceVersion,...manifest}=v;
   assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),sourceVersion);
@@ -22,6 +22,9 @@ test('39 scoped section drafts cover ten pages; exact source versions and local 
   for(const [photo,alt] of v.choices){assert.ok(fs.existsSync('public/media/'+photo));assert.ok(alt);assert.ok(validSection(slot,v.title,v.body,photo));}
  }
  assert.equal(sectionBaseline('__proto__'),null);
+ assert.equal(keys.filter(k=>k.startsWith('faq:')).length,14);assert.equal(keys.filter(k=>k.startsWith('gallery:')).length,12);
+ assert.equal(keys.some(k=>/cancellation-policy|pets-allowed/.test(k)),false);
+ assert.equal(validSection('gallery:photo-1','Alt','Caption','campground-overview.webp'),true);
  assert.equal(validSection('cabins:deluxe-double','Cabin title','Body','bunk-cabin-example.webp'),false);
  assert.equal(validSection('about:weekend','About title','Body','campground-overview.webp'),false);
 });

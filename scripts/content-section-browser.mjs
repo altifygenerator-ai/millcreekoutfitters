@@ -42,8 +42,8 @@ try{
   for(const [slot,b] of Object.entries(SECTION_SLOTS).filter(([,b])=>b.page===p)){
    const node=verify.locator(b.selector);assert.equal(await node.count(),1,slot);
    const normalize=s=>s.replace(/\s+/g,' ').trim();
-   assert.equal(normalize(await node.locator(b.photo===null?'h2':'h3').first().textContent()),b.title,slot);
-   assert.equal(normalize(await node.locator('p').first().textContent()),b.body,slot);
+   assert.equal(normalize(b.kind==='gallery'?await node.locator('img').getAttribute('alt'):await node.locator(b.kind==='faq'?'summary':b.photo===null?'h2':'h3').first().textContent()),b.title,slot);
+   assert.equal(normalize(await node.locator(b.kind==='gallery'?'figcaption':'p').first().textContent()),b.body,slot);
    if(b.photo!==null){assert.equal(await node.locator('img').first().getAttribute('src'),'/media/'+b.photo);assert.equal(await node.locator('img').first().getAttribute('alt'),b.choices[0][1]);}
   }
  }
@@ -83,6 +83,12 @@ try{
   await load.click();await p.getByText('Saved section draft loaded.').waitFor();
   assert.equal(await photo.inputValue(),'frog-falls-family.webp');
   assert.equal(await p.locator('#section-preview').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
+  await pages.selectOption('faq');await slots.selectOption('faq:are-waterfalls-always-flowing');await load.click();await p.getByText('Original section loaded. No draft saved.').waitFor();
+  assert.equal(await title.inputValue(),'Are waterfalls always flowing?');assert.equal(await photo.isVisible(),false);
+  assert.equal(await title.evaluate(e=>e.labels[0].textContent.trim()),'Question');await body.fill('Water depends on rainfall.');await save.click();await p.getByText('Section draft saved. Guest website unchanged.').waitFor();
+  await pages.selectOption('gallery');await slots.selectOption('gallery:photo-1');await load.click();await p.getByText('Original section loaded. No draft saved.').waitFor();
+  await photo.selectOption('campground-overview.webp');assert.equal(await title.inputValue(),'Aerial view of the campground');await title.fill('Campground viewed from above');await body.fill('A view over camp');assert.equal(await p.locator('#section-preview-photo').getAttribute('alt'),'Campground viewed from above');
+  await save.click();await p.getByText('Section draft saved. Guest website unchanged.').waitFor();await load.click();await p.getByText('Saved section draft loaded.').waitFor();assert.equal(await body.inputValue(),'A view over camp');assert.equal(await photo.inputValue(),'campground-overview.webp');
   await p.evaluate(async()=>{(await import('/content-draft.js')).resetContentDrafts();});
   assert.equal(await p.locator('#section-editor').isVisible(),false);assert.equal(await load.isEnabled(),false);assert.deepEqual(errs,[]);
   await p.close();console.log('Staff section fixture '+width+'px passed: baseline DOM, preview image and text, save/reload, invalid text, stale and reset.');

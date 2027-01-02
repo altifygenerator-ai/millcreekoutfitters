@@ -50,6 +50,9 @@ try{
 
   await pages.selectOption('faq');assert.ok(await view.getByText('No main photo on source page',{exact:false}).isVisible());assert.equal(await view.locator('img').count(),0);
   assert.ok(await view.getByText('Frequently Asked Questions',{exact:true}).isVisible());
+  assert.ok(await view.getByText('Are waterfalls always flowing?',{exact:true}).isVisible());
+  assert.ok(await view.getByText('Pet and cancellation policy answers are held',{exact:false}).isVisible());
+  await pages.selectOption('gallery');assert.equal(await view.locator('figure').count(),12);assert.equal(await view.locator('figure').first().locator('img').getAttribute('alt'),'UTV above a waterfall');assert.equal(await view.locator('figure figcaption').first().textContent(),'UTV above a waterfall');
   assert.equal(await view.locator('article').first().evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
   payload.entries['intro:home'].values.headline='<img onerror=x>';
   await load.click();await p.getByText('No approved preview is available.',{exact:false}).waitFor();assert.equal(await view.isVisible(),false);

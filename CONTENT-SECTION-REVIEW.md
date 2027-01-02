@@ -46,3 +46,7 @@ and approved production apply/rollback, subject to owner decisions and real
 storage configuration. Do not treat draft controls as a public publishing
 workflow. Four held legal routes, redirects, booking behavior and SEO remain
 unmodified.
+
+## FAQ and gallery review
+
+Fourteen exact non-policy FAQ question/answer slots and all twelve existing gallery figures now have separate private drafts. Editor fields follow their purpose: question and answer for FAQ, selected reviewed gallery photo, editable accessible image description and caption for the gallery. Gallery choices are restricted to the twelve actual original figures; photo changes initialize both description and caption from the selected source, and staff may review those texts. Pet and cancellation policies remain held for policy approval. The draft release displays actual gallery figures in source order, not generic cards, and explicitly identifies the held FAQ policies. Combined manifest: 110 exact review slots on 24 authored pages, including 65 body/section/FAQ/gallery slots. No guest changes, actual uploads or publishing are performed.

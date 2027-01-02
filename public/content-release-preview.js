@@ -1,6 +1,6 @@
 import {RELEASE_ENTRIES,validReleasePreview} from './content-release-baseline.js';
 import {INTRO_PAGES} from './content-intro-baseline.js';
-import {EXTRA_SECTION_PAGES} from './content-section-baseline.js';
+import {EXTRA_SECTION_PAGES,SECTION_SLOTS} from './content-section-baseline.js';
 const el=(tag,id,text)=>{const n=document.createElement(tag);if(id)n.id=id;if(text)n.textContent=text;return n;};
 const section=el('section','content-release-panel'),headline=el('h3',null,'Saved website draft release preview');
 const instructions=el('p',null,'Review the combined saved headline, hero and section drafts for one explicitly approved source design. This panel cannot publish or roll back the guest website.');
@@ -33,12 +33,14 @@ function render(){
  if(p==='guided-tours'&&hero&&hero.values.toursVisible===false)stage.append(el('p',null,'Proposed tour visibility: hidden in a future approved release. No navigation or booking access has changed.'));
  }else{stage.append(el('h4',null,EXTRA_SECTION_PAGES[p]),el('p',null,'Section drafts only. The current page header and hero photo are unchanged.'));}
  const list=el('div',null);
- for(const [id,base] of Object.entries(RELEASE_ENTRIES).filter(([,v])=>v.page===p&&v.kind==='section')){
-  const d=record.entries[id],card=el('article',null);
-  if(d.values.photo!==null)card.append(img(base.photos,d.values.photo));
-  card.append(el('h4',null,d.values.title),el('p',null,d.values.body),el('p',null,d.revision?'Saved section draft':'Original section'));
+ for(const [slot,source] of Object.entries(SECTION_SLOTS).filter(([,v])=>v.page===p)){
+  const id='section:'+slot,base=RELEASE_ENTRIES[id],d=record.entries[id],card=el('article',null);
+  if(source.kind==='gallery'){const photo=img(base.photos,d.values.photo);photo.alt=d.values.title;const figure=el('figure');figure.append(photo,el('figcaption',null,d.values.body));card.append(figure);}
+  else{if(d.values.photo!==null)card.append(img(base.photos,d.values.photo));card.append(el('h4',null,d.values.title),el('p',null,d.values.body));}
+  card.append(el('p',null,d.revision?'Saved section draft':'Original section'));
   list.append(card);
  }
+ if(p==='faq')list.append(el('p',null,'Pet and cancellation policy answers are held for owner policy review and are not editable here.'));
  view.replaceChildren(stage,list);view.hidden=label.hidden=false;
 }
 page.onchange=render;

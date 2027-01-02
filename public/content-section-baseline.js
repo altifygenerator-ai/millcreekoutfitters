@@ -539,6 +539,854 @@ export const SECTION_SLOTS=Object.freeze({
       ]
     ],
     "sourceVersion": "b6db345aad5f7448c1a00683e4f88152e1c852f78e12c643885387f4bab4d525"
+  },
+  "faq:what-is-mill-creek-outfitters": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(1) details:nth-of-type(1)",
+    "kind": "faq",
+    "title": "What is Mill Creek Outfitters?",
+    "body": "A campground and outfitter in Combs, Arkansas with cabins, RV sites, tent camping, UTV rentals and guided tours.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "e68ff29326e032e213d8e0ac783e995cd29250f6194efac311a933b97bfeeae2"
+  },
+  "faq:where-are-you-located": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(1) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "Where are you located?",
+    "body": "145 Madison 5334, Combs, Arkansas 72721, about 35 minutes southeast of Fayetteville.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "9d1c147e1547e59d6ce1862596e33f1580350e6296878ddb4adf5fd3a7420fb4"
+  },
+  "faq:how-long-should-we-stay": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(2) details:nth-of-type(1)",
+    "kind": "faq",
+    "title": "How long should we stay?",
+    "body": "Most guests stay two or three days, allowing time for at least one full riding day and time at camp.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "51977fc830ccbdfb71a817453704a561897a9f4ee8f299e7a521cd46d52e746c"
+  },
+  "faq:what-should-we-bring": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(2) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "What should we bring?",
+    "body": "Outdoor clothes, closed-toe shoes for riding and personal items. For cabins, bring bedding and towels; RV and tent campers should bring their camping gear.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "ba7ab38b8e34adc529bfc169610404d5e9e1d99e907e68e50103e3daceffae72"
+  },
+  "faq:do-i-need-to-trailer-my-utv-to-the-trails": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(3) details:nth-of-type(1)",
+    "kind": "faq",
+    "title": "Do I need to trailer my UTV to the trails?",
+    "body": "No. Ride directly from camp into the Mill Creek trail system.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "93eeb5265534656848f5c822677e56575e3de58882e0f5d01691291dd28f1457"
+  },
+  "faq:what-are-the-trails-like": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(3) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "What are the trails like?",
+    "body": "Forest trails, hills, rocky sections, creek crossings and scenic stops. Conditions vary.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "479c5952344c72de2c5843878b3a29bc3e9788da16a4a46bb11af81b9c55d914"
+  },
+  "faq:are-waterfalls-always-flowing": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(3) details:nth-of-type(3)",
+    "kind": "faq",
+    "title": "Are waterfalls always flowing?",
+    "body": "No. Water levels depend on recent rainfall.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "bcb9ad782109204bcbf7542a036f6b5c2972be5bdfeed597a9873a2423414b89"
+  },
+  "faq:which-tour-is-best-for-beginners": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(3) details:nth-of-type(4)",
+    "kind": "faq",
+    "title": "Which tour is best for beginners?",
+    "body": "Shorter guided options are a good place to start. Contact us for a route suitable for your party and conditions.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "83ae92efa623546c51a6bde4b2e714ddb6f79c4fec436e775ea6a40c974dffbf"
+  },
+  "faq:can-i-bring-my-own-utv": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(4) details:nth-of-type(1)",
+    "kind": "faq",
+    "title": "Can I bring my own UTV?",
+    "body": "Yes. Bring your machine or reserve a Kawasaki KRX rental. Guide-led tours are available.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "d3ec900417f76162cf47d45915c2f392b94345906e7a7d33563117c155c03eba"
+  },
+  "faq:how-many-seats-are-available": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(4) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "How many seats are available?",
+    "body": "There are 2-, 4- and 5-seat options; confirm the model and passenger requirements when booking.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "0f4bd9a4dc56ac4f5a282872e084b20b11283eb991dbd7f01fefc7604f698df7"
+  },
+  "faq:is-wifi-available": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(5) details:nth-of-type(1)",
+    "kind": "faq",
+    "title": "Is Wi-Fi available?",
+    "body": "Yes, at cabins and RV sites. Connection details are provided at check-in.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "585021b29904268ef1e8fc6cc5f8ddcabdccd0e1aa09015aef9e7288cf2c20b5"
+  },
+  "faq:are-rv-sites-full-hookup": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(5) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "Are RV sites full hookup?",
+    "body": "We offer both full-hookup and water/electric sites. Check the map for the site types.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "3489f4980238d47af71de35c1cd63f4ea0cf04b4b86e39608c06a134973347d8"
+  },
+  "faq:do-i-need-to-bring-bedding": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(5) details:nth-of-type(4)",
+    "kind": "faq",
+    "title": "Do I need to bring bedding?",
+    "body": "Yes. Bring your own bedding and towels for a cabin stay.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "7129d06d5ec29417ede2e332deea7775126daf0ea0695d5a75c70f615daa17ff"
+  },
+  "faq:can-you-help-me-plan-my-trip": {
+    "page": "faq",
+    "selector": "main .guest-section:nth-of-type(6) details:nth-of-type(2)",
+    "kind": "faq",
+    "title": "Can you help me plan my trip?",
+    "body": "Yes. Give us a call or send us an email.",
+    "photo": null,
+    "choices": [],
+    "sourceVersion": "ede851ed46d79f727000531b3357ff25fc2140a8f1333d6707ab665a96733e66"
+  },
+  "gallery:photo-1": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(1)",
+    "kind": "gallery",
+    "title": "UTV above a waterfall",
+    "body": "UTV above a waterfall",
+    "photo": "blue-loop.webp",
+    "choices": [
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "c30a739c94dd428c0238c21d19f186a4e82a1621a9bb882e64a3080fe0516956"
+  },
+  "gallery:photo-2": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(2)",
+    "kind": "gallery",
+    "title": "Visitors beside Frog Bayou Falls",
+    "body": "Visitors beside Frog Bayou Falls",
+    "photo": "frog-falls-family.webp",
+    "choices": [
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "2c8d205177a4719093a9e29054342f3037d87d9a30139ecb0edde64b63007d1c"
+  },
+  "gallery:photo-3": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(3)",
+    "kind": "gallery",
+    "title": "Waterfall along the trail",
+    "body": "Waterfall along the trail",
+    "photo": "mountain.webp",
+    "choices": [
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "ff76897cd1ab4e652d8dd0cf887f1faa75a561ea14ee19e0397f7e60e7744f17"
+  },
+  "gallery:photo-4": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(4)",
+    "kind": "gallery",
+    "title": "Cabins at Mill Creek",
+    "body": "Cabins at Mill Creek",
+    "photo": "cabin-row.webp",
+    "choices": [
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "628272ecde4252ac7db2b68a8fe383e5c454213ac98ff8b2c8f0cd5b8eafb33f"
+  },
+  "gallery:photo-5": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(5)",
+    "kind": "gallery",
+    "title": "Aerial view of the campground",
+    "body": "Aerial view of the campground",
+    "photo": "campground-overview.webp",
+    "choices": [
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "ef2c49eade4593f42e190fd2e7727e0cfbd53e3a1ca6ce5cd20e6c84abb4fd65"
+  },
+  "gallery:photo-6": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(6)",
+    "kind": "gallery",
+    "title": "Mill Creek rental vehicles",
+    "body": "Mill Creek rental vehicles",
+    "photo": "utv-rental-fleet.webp",
+    "choices": [
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "4ef636b40121dedff2667b6770d60cd82c7c4ee4f24a3367509f4e7ea09fef2f"
+  },
+  "gallery:photo-7": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(7)",
+    "kind": "gallery",
+    "title": "Evening at camp",
+    "body": "Evening at camp",
+    "photo": "tent-camp-example.webp",
+    "choices": [
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "abe9e76819ff434b0659c8746403ca02a5836d583fceb2b73c87760aabc355a5"
+  },
+  "gallery:photo-8": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(8)",
+    "kind": "gallery",
+    "title": "Mill Creek bathhouse",
+    "body": "Mill Creek bathhouse",
+    "photo": "bathhouse-example.webp",
+    "choices": [
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "1feb53f0d2abf5278d3e64ff6e59386d85b13b9395b85e6b0b3c1b0ec315033b"
+  },
+  "gallery:photo-9": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(9)",
+    "kind": "gallery",
+    "title": "Campfire at Mill Creek",
+    "body": "Campfire at Mill Creek",
+    "photo": "campfire-example.webp",
+    "choices": [
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "f364a43735a26b41b40fd03a95aad0253d1af13a1681fcd3098cdb6ee4360874"
+  },
+  "gallery:photo-10": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(10)",
+    "kind": "gallery",
+    "title": "Campground at dusk",
+    "body": "Campground at dusk",
+    "photo": "campgrounds-dusk.webp",
+    "choices": [
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "f45bbb7a5025c41572335c5c9c587fbcce2adea6279dd19982175b1d33086992"
+  },
+  "gallery:photo-11": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(11)",
+    "kind": "gallery",
+    "title": "Historic Oark store",
+    "body": "Historic Oark store",
+    "photo": "oark.webp",
+    "choices": [
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ]
+    ],
+    "sourceVersion": "3c47272aba2b00078f5766b7c2953b5dc6699d2da2ce05824882a9db9a04b749"
+  },
+  "gallery:photo-12": {
+    "page": "gallery",
+    "selector": "main .guest-gallery figure:nth-child(12)",
+    "kind": "gallery",
+    "title": "Riders and machines at the trailhead",
+    "body": "Riders and machines at the trailhead",
+    "photo": "trailhead-rides.webp",
+    "choices": [
+      [
+        "trailhead-rides.webp",
+        "Riders and machines at the trailhead"
+      ],
+      [
+        "blue-loop.webp",
+        "UTV above a waterfall"
+      ],
+      [
+        "frog-falls-family.webp",
+        "Visitors beside Frog Bayou Falls"
+      ],
+      [
+        "mountain.webp",
+        "Waterfall along the trail"
+      ],
+      [
+        "cabin-row.webp",
+        "Cabins at Mill Creek"
+      ],
+      [
+        "campground-overview.webp",
+        "Aerial view of the campground"
+      ],
+      [
+        "utv-rental-fleet.webp",
+        "Mill Creek rental vehicles"
+      ],
+      [
+        "tent-camp-example.webp",
+        "Evening at camp"
+      ],
+      [
+        "bathhouse-example.webp",
+        "Mill Creek bathhouse"
+      ],
+      [
+        "campfire-example.webp",
+        "Campfire at Mill Creek"
+      ],
+      [
+        "campgrounds-dusk.webp",
+        "Campground at dusk"
+      ],
+      [
+        "oark.webp",
+        "Historic Oark store"
+      ]
+    ],
+    "sourceVersion": "dcefffb96f4269f3a5a10fbd044b06d84cb8db9a969d5f900e66ae358e52d779"
   }
 });
 

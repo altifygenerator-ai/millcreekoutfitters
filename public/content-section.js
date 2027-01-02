@@ -9,7 +9,7 @@ const title=el('input','section-title'), body=el('textarea','section-body'), pho
 const baseline=el('div','section-baseline'), currentHeading=el('h4','section-baseline-title'),currentBody=el('p','section-baseline-body'),currentPhoto=el('img','section-baseline-photo');
 const card=el('article','section-preview'),previewPhoto=el('img','section-preview-photo'), previewTitle=el('h4','section-preview-title'),previewBody=el('p','section-preview-body');
 const label=(text,node)=>{const n=el('label',null,text+' ');n.htmlFor=node.id;n.append(node);return n;};
-const photoLabel=label('Proposed section photo',photo);
+const titleLabel=label('Section heading',title),bodyLabel=label('Section copy',body),photoLabel=label('Proposed section photo',photo);
 title.maxLength=180;body.maxLength=1200;body.rows=5;title.required=body.required=true;
 photo.setAttribute('aria-describedby','section-photo-help');
 const photoHelp=el('p','section-photo-help','Only images verified for the selected section are offered. A single choice means no alternative is verified yet.');
@@ -19,7 +19,7 @@ for(const [key,p] of Object.entries(INTRO_PAGES))if(sectionPages.has(key))page.a
 for(const [key,label] of Object.entries(EXTRA_SECTION_PAGES))if(!Object.hasOwn(INTRO_PAGES,key)&&sectionPages.has(key))page.add(new Option(label,key));
 baseline.append(currentPhoto,currentHeading,currentBody);
 card.append(previewPhoto,previewTitle,previewBody);
-editor.append(el('h4',null,'Current website section'),baseline,label('Section heading',title),label('Section copy',body),photoLabel,photoHelp,el('h4',null,'Draft card preview (not public)'),card,save);
+editor.append(el('h4',null,'Current website section'),baseline,titleLabel,bodyLabel,photoLabel,photoHelp,el('h4',null,'Draft card preview (not public)'),card,save);
 section.append(h,instructions,label('Website page',page),label('Section',slot),load,status,editor);
 document.getElementById('content-panel').append(section);
 let token='',epoch=0,record=null,busy=false,dirty=false;
@@ -42,6 +42,7 @@ function showPhoto(node,base,id){
 function preview(){
  const v=values(),b=sectionBaseline(slot.value);
  previewTitle.textContent=v.title;previewBody.textContent=v.body;showPhoto(previewPhoto,b,v.photo);
+ if(b?.kind==='gallery')previewPhoto.alt=v.title;
 }
 function clear(){record=null;dirty=false;editor.hidden=true;title.value=body.value='';photo.replaceChildren();currentHeading.textContent=currentBody.textContent='';showPhoto(currentPhoto,null,null);preview();controls();}
 export function resetSectionDrafts(){token='';epoch++;busy=false;page.selectedIndex=0;choices();clear();status.textContent='';}
@@ -54,11 +55,15 @@ function render(result){
  title.value=record.title;body.value=record.body;
  photo.replaceChildren(...b.choices.map(([id,alt])=>new Option(alt,id)));
  photo.value=record.photo??'';photoLabel.hidden=photoHelp.hidden=b.photo===null;
+ titleLabel.firstChild.textContent=(b.kind==='gallery'?'Image description (alt text)':b.kind==='faq'?'Question':'Section heading')+' ';
+ bodyLabel.firstChild.textContent=(b.kind==='gallery'?'Image caption':b.kind==='faq'?'Answer':'Section copy')+' ';
+ photoLabel.firstChild.textContent=(b.kind==='gallery'?'Gallery photo':'Proposed section photo')+' ';
  currentHeading.textContent=b.title;currentBody.textContent=b.body;showPhoto(currentPhoto,b,b.photo);
- editor.hidden=false;dirty=false;preview();
+ editor.classList.toggle('gallery-review',b.kind==='gallery');editor.hidden=false;dirty=false;preview();
 }
 function changed(){if(!record)return;const v=values();dirty=v.title!==record.title||v.body!==record.body||v.photo!==record.photo;preview();controls();}
-title.oninput=body.oninput=photo.onchange=changed;
+title.oninput=body.oninput=changed;
+photo.onchange=()=>{const b=sectionBaseline(slot.value);if(b?.kind==='gallery'){const next=b.choices.find(([id])=>id===photo.value);if(next){title.value=next[1];body.value=next[1];}}changed();};
 page.onchange=()=>{choices();clear();status.textContent='Load a section to edit.';};
 slot.onchange=()=>{clear();status.textContent='Load a section to edit.';};
 load.onclick=async()=>{

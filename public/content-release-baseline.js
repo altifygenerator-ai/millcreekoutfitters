@@ -2,7 +2,7 @@
 import {INTRO_PAGES} from './content-intro-baseline.js';
 import {PRESENTATION_VERSION,presentationBaseline,validPresentation} from './content-presentation-baseline.js';
 import {SECTION_SLOTS,validSection} from './content-section-baseline.js';
-export const RELEASE_MANIFEST_VERSION='0740450d3957600c5032d308524704b1043ba37058206011085afcbfd0316839';
+export const RELEASE_MANIFEST_VERSION='368a0a5df99dd620f3bc3f98dfbc73af7413c96cef3f4088d7488c03e4c31711';
 const entries={};
 for(const [page,p] of Object.entries(INTRO_PAGES)){
  entries['intro:'+page]={kind:'intro',page,sourceVersion:p.sourceVersion,baseline:{headline:p.headline,intro:p.intro},photos:[]};
